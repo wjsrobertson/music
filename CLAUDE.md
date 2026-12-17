@@ -13,7 +13,8 @@ Meant mostly for an iPhone (installed to the home screen, or in Safari) and Fire
 
 ## Layout
 
-- `index.html`: every page's markup (Practise, Learn, Progress, Settings) and the dialogs.
+- `index.html`: every page's markup and the dialogs. Sections are the tab bar (Notes, Settings); a
+  section's pages are the switch at the top (Notes: Learn | Practise | Progress), as learnthai's.
 - `js/app.js`: the pages and the practice loop. `js/notes.js`: notes, clefs, sets, card keys.
   `js/staff.js`: the staff as SVG. `js/glyphs.js`: clef outlines (made by `tools/extract_glyphs.py`).
   `js/srs.js`: FSRS. `js/store.js`: localStorage. `js/backup.js`: export, load and merge.

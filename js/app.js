@@ -425,17 +425,34 @@ $('#confirm-yes').addEventListener('click', () => {
 
 // ---- Pages -----------------------------------------------------------------------------------
 
-const PAGES = { practise: 'Practise', learn: 'Learn', progress: 'Progress', settings: 'Settings' };
+// Sections (the tab bar) and their pages (the switch at the top). Each section comes back to the page
+// it was last on, as learnthai's do; remembered in the store's `nav` (this device's own: not backed up).
+const SECTIONS_PAGES = { notes: ['learn', 'practise', 'progress'], settings: ['settings'] };
+const DEFAULT_PAGE = { notes: 'practise', settings: 'settings' };
+const ALL_PAGES = Object.values(SECTIONS_PAGES).flat();
 let page = 'practise';
+
+const sectionOf = (p) => Object.keys(SECTIONS_PAGES).find((s) => SECTIONS_PAGES[s].includes(p));
+
+function showSection(sec) {
+  const nav = loadStore().nav || {};
+  const p = nav.pages?.[sec];
+  showPage(SECTIONS_PAGES[sec].includes(p) ? p : DEFAULT_PAGE[sec]);
+}
 
 function showPage(p) {
   page = p;
-  for (const k of Object.keys(PAGES)) $(`#page-${k}`).hidden = k !== p;
-  document.querySelectorAll('.tabbar button').forEach((b) => {
-    if (b.dataset.page === p) b.setAttribute('aria-current', 'page');
+  const sec = sectionOf(p);
+  for (const k of ALL_PAGES) $(`#page-${k}`).hidden = k !== p;
+  document.querySelectorAll('.section-bar [data-section]').forEach((el) => { el.hidden = el.dataset.section !== sec; });
+  document.querySelectorAll('.page-switch [data-page]').forEach((b) => b.setAttribute('aria-checked', b.dataset.page === p));
+  document.querySelectorAll('.tabbar [data-section]').forEach((b) => {
+    if (b.dataset.section === sec) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  $('#page-title').textContent = PAGES[p];
+  const s = loadStore();
+  s.nav = { section: sec, pages: { ...(s.nav?.pages || {}), [sec]: p } };
+  saveStore(s);
   if (p === 'progress') renderProgress();
   if (p === 'settings') renderSettings();
   if (p === 'practise') {
@@ -446,6 +463,11 @@ function showPage(p) {
 }
 
 $('.tabbar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-section]');
+  if (b) showSection(b.dataset.section);
+});
+
+$('.section-bar').addEventListener('click', (e) => {
   const b = e.target.closest('[data-page]');
   if (b) showPage(b.dataset.page);
 });
@@ -499,4 +521,4 @@ $('#update-btn').addEventListener('click', () => location.reload());
 if (new URLSearchParams(location.search).has('test')) window.__readmusic = { state, CARD_BY_KEY };
 
 applyTheme();
-showPage('practise');
+showSection(loadStore().nav?.section in SECTIONS_PAGES ? loadStore().nav.section : 'notes');

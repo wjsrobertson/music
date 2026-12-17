@@ -150,13 +150,18 @@ def main():
                 js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.3)
                 print(f'{theme} {dev}: after adding bass lines: {js(ws, "document.querySelector(\'#sets-summary\').textContent")!r}, {js(ws, "document.querySelector(\'#counts\').textContent")!r}')
                 for pg in ['learn', 'progress', 'settings']:
-                    js(ws, f"document.querySelector('.tabbar [data-page={pg}]').click()"); time.sleep(0.3)
+                    sel = '.tabbar [data-section=settings]' if pg == 'settings' else f'.page-switch [data-page={pg}]'
+                    js(ws, f"document.querySelector('{sel}').click()"); time.sleep(0.3)
                     if pg == 'learn': js(ws, "document.querySelectorAll('details').forEach((d, i) => d.open = i < 2)")
                     time.sleep(0.2)
                     shot(ws, p(f'5-{pg}'))
                 # Piano: chosen in Settings, then a new round of more notes.
                 js(ws, "document.querySelector('[data-setting=answer] [data-value=piano]').click()")
-                js(ws, "document.querySelector('.tabbar [data-page=practise]').click()"); time.sleep(0.2)
+                # Back to Notes: it comes back to Progress, the page it was last on; then Practise.
+                js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
+                back = js(ws, "document.querySelector('.page-switch [aria-checked=true]').dataset.page")
+                if back != 'progress': print(f'{theme} {dev}: Notes came back to {back}, not progress')
+                js(ws, "document.querySelector('.page-switch [data-page=practise]').click()"); time.sleep(0.2)
                 js(ws, "document.querySelector('#more-new-btn').click()"); time.sleep(0.5)
                 shot(ws, p('6-piano'))
                 wide = js(ws, """(() => { const W = innerWidth; return [...document.querySelectorAll('body *')]

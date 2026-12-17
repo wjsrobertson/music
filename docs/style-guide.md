@@ -20,13 +20,18 @@ The standards it leans on: the **Apple Human Interface Guidelines** (it's used m
 ## 2. Things to tap
 
 - **44 × 44 at least** (Apple HIG; WCAG 2.5.5). The answer letters are 56 tall; the piano's white keys
-  132 tall and a seventh of the width (about 51 at 390); the tab bar is 56 tall, four tabs.
+  132 tall and a seventh of the width (about 51 at 390); the tab bar is 56 tall; the page switch's buttons are 53 tall and a third of the width.
 - 8 between neighbours where it's tight (the letters have 6, and are 48+ wide).
 - `touch-action: manipulation` on answer buttons: no double-tap zoom or delay.
 - Every action is a tap. A to G on a keyboard answer too.
 
 ## 3. Layout
 
+- **The top of a section** is its page switch (`.section-bar`), pinned: on a phone, across the screen
+  in the tab bar's shade, 53 tall, icons 24 over names at 14, the page shown in the accent; wider than
+  600, a centred switch, 38 tall, icons 18 beside names at 16. A section with one page (Settings) has
+  its title there, at the same height.
+- **The tab bar** is the sections, spread evenly (200 each at most), 56 tall.
 - Gutters 16; gaps between rows 12.
 - **Nothing jumps:** the line under the staff (`.prompt`) is one element for the question, the new
   note and the answer, and keeps two lines' height, so the letters never move as it changes.

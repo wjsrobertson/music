@@ -52,3 +52,20 @@ on its patterns:
 - Rhythm reading: clap or tap along to a bar.
 - Hearing the note and finding it on the staff (the reverse direction).
 - Sync between devices (learnthai's QR key and Nostr design).
+
+## 2026-12-17: Notes as a section, its pages in a switch at the top
+
+The user's call: "let's make that into a section in the app - Learn/Practise/Progress will be in a
+submenu at the top, like learnthai".
+
+- **The tab bar holds sections:** Notes and Settings for now, spread evenly (200 each at most), with
+  room for more (rhythm, intervals).
+- **A section's pages are a switch at the top** (`.section-bar` › `.page-switch`), in place of the
+  title bar, as learnthai's (its `.page-switch`, 2026-12-16): on a phone across the screen in the tab
+  bar's shade, 53 tall, each page an icon over its name, the page shown in the accent; pinned, and
+  drawn up under the status bar. Wider than 600, a centred switch of icon-and-name buttons, 38 tall.
+  Notes' order is Learn | Practise | Progress, as the user wrote it; Practise is where it opens.
+  Settings has its title there instead, the same height, so nothing moves between sections.
+- **Each section comes back to the page it was last on** (learnthai's rule), kept in the store's
+  `nav`, which is this device's own and isn't in backups. The app opens on the last section.
+- `tools/phone_shots.py` checks that Notes comes back to Progress after Settings.

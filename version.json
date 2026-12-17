@@ -1,11 +1,11 @@
 {
-  "version": "0.1.1",
-  "date": "2026-12-17T06:20:55Z",
+  "version": "0.1.2",
+  "date": "2026-12-17T06:42:45Z",
   "files": {
-    "": "5318983a0d8cb65f",
-    "styles.css": "16bd69139395b860",
-    "version.js": "d719ccb8e9e5d483",
-    "js/app.js": "88741f11c075c755",
+    "": "a5377f81b6812945",
+    "styles.css": "4712b57a3a1cab86",
+    "version.js": "5f07e42f40714dbf",
+    "js/app.js": "1b0a921ead1348f1",
     "js/audio.js": "a1b5ea8fc3511bed",
     "js/backup.js": "fec6bf73564904e0",
     "js/glyphs.js": "4232ea4d7d4c77f4",
