@@ -20,6 +20,14 @@ GLYPHS = {
     'noteheadBlack': 0x1D158,
     'restWhole': 0x1D13B, 'restHalf': 0x1D13C, 'restQuarter': 0x1D13D, 'rest8': 0x1D13E, 'rest16': 0x1D13F,
     'dot': 0x1D16D,
+    # Keys, Read and Symbols (2026-12-17)
+    'noteheadVoid': 0x1D157,
+    'sharp': 0x266F, 'flat': 0x266D, 'natural': 0x266E,
+    'fermata': 0x1D110, 'segno': 0x1D10B, 'coda': 0x1D10C, 'repeatLeft': 0x1D106, 'repeatRight': 0x1D107,
+    'dynP': 0x1D18F, 'dynM': 0x1D190, 'dynF': 0x1D191, 'cresc': 0x1D192, 'decresc': 0x1D193,
+    'accent': 0x1D17B, 'staccato': 0x1D17C, 'tenuto': 0x1D17D,
+    # Flags on their own (their top-left corner, 0..26 wide, is the stem's left edge at its tip).
+    'flag8': 0x1D16E, 'flag16': 0x1D16F,
 }
 
 font_path = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/fonts/truetype/noto/NotoMusic-Regular.ttf'

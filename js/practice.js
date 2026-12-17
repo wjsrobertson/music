@@ -154,7 +154,7 @@ export class Practice {
       if (settings().sound) this.deck.play(card);
     } else {
       this.q('.staff-wrap').innerHTML = this.deck.ask(card);
-      this.say(this.deck.question);
+      this.say(this.deck.questionFor?.(card) ?? this.deck.question);
     }
     this.renderPad();
     this.shownAt = performance.now();
@@ -164,7 +164,7 @@ export class Practice {
     const item = this.current;
     if (!item || this.locked) return;
     const card = this.deck.byKey[item.key];
-    const ok = value === this.deck.answer(card);
+    const ok = this.deck.isRight ? this.deck.isRight(card, value) : value === this.deck.answer(card);
 
     if (item.intro || this.awaiting) {
       // Only the right answer moves on from a new card, or from a miss.
@@ -208,8 +208,8 @@ export class Practice {
       flash(btn, 'again', true);
       this.say(this.deck.wrongText(card), 'again');
       this.q('.staff-wrap').innerHTML = this.deck.show(card, 'again');
-      const right = this.deck.answer(card);
-      this.root.querySelectorAll('.pad [data-answer]').forEach((b) => b.classList.toggle('show-right', b.dataset.answer === right));
+      this.root.querySelectorAll('.pad [data-answer]').forEach((b) => b.classList.toggle('show-right',
+        this.deck.isRight ? this.deck.isRight(card, b.dataset.answer) : b.dataset.answer === this.deck.answer(card)));
       this.awaiting = true;
       this.queue.splice(Math.min(this.queue.length, RETRY_GAP - 1), 0, { key: card.key });
     }
@@ -217,12 +217,14 @@ export class Practice {
 
   // A key on a keyboard (app.js passes it on while this page is shown).
   key(k) {
-    const a = this.deck.keyAnswer(k);
+    const card = this.current && this.deck.byKey[this.current.key];
+    const a = this.deck.keyAnswer(k, card);
     if (a) this.answer(a, this.root.querySelector(`.pad [data-answer="${a}"]`));
   }
 
   renderPad() {
-    const { cls, html } = this.deck.pad(settings().answer);
+    const card = this.current && this.deck.byKey[this.current.key];
+    const { cls, html } = this.deck.pad(settings().answer, card);
     const pad = this.q('.pad');
     pad.className = `pad ${cls}`;
     pad.innerHTML = html;

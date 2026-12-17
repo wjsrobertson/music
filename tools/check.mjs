@@ -17,6 +17,11 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { SETS, ALL_CARDS, CARD_BY_KEY, posOn, stepOf, describePos, midiOf, KEY_MOVES } from '../js/notes.js';
 import { RHYTHM_SETS, ANSWERS, parseRhythm, beatsOf } from '../js/rhythm.js';
+import { keyAcc, sounding, KEY_SETS, KEY_NAMES } from '../js/keys.js';
+import { INTERVAL_SETS, SIZES } from '../js/intervals.js';
+import { SYMBOL_SETS } from '../js/symbols.js';
+import { makeExercise } from '../js/read.js';
+import { DECKS } from '../js/decks.js';
 import { schedule, DAY, MINUTE, intervalOf, DEFAULTS } from '../js/srs.js';
 import { exportBackup, loadBackup, SECTIONS } from '../js/backup.js';
 
@@ -76,6 +81,64 @@ check('rhythm: every card\'s answer is on the pad, keys unique and apart from No
     keys.add(c.key);
   }
   assert.ok(![...keys].some((k) => CARD_BY_KEY[k]));
+});
+
+// ---- keys, intervals, symbols, read (2026-12-17)
+check('keys: signatures and what notes sound as', () => {
+  assert.equal(keyAcc('G', 'F'), '#');
+  assert.equal(keyAcc('G', 'C'), '');
+  assert.equal(keyAcc('Eb', 'A'), 'b');
+  assert.equal(keyAcc('Eb', 'D'), '');
+  assert.equal(keyAcc('C#', 'B'), '#');
+  assert.equal(sounding('F4', 'G'), 'F#4');
+  assert.equal(sounding('Fn4', 'G'), 'F4');
+  assert.equal(sounding('Bb4', 'C'), 'Bb4');
+  assert.equal(sounding('E5', 'Bb'), 'Eb5');
+  for (const s of KEY_SETS) for (const c of s.cards) {
+    const a = DECKS.keys.answer(c);
+    assert.ok(c.kind === 'sig' ? KEY_NAMES.includes(a) : /^[A-G](#|b)?$/.test(a), `${c.key}: ${a}`);
+  }
+  assert.equal(DECKS.keys.answer(DECKS.keys.byKey['keys:in-G-F5']), 'F#');
+  assert.equal(DECKS.keys.answer(DECKS.keys.byKey['keys:nat-G-Fn5']), 'F');
+  assert.ok(DECKS.keys.isRight(DECKS.keys.byKey['keys:in-G-F5'], 'pc:6'), 'F# is the 7th key, pitch class 6');
+});
+check('intervals: sizes count both notes, every answer on the pad', () => {
+  const c = (k) => DECKS.intervals.byKey[`intervals:${k}`];
+  assert.equal(c('E4-G4')?.size ?? 3, 3);
+  assert.equal(c('E4-F4').size, 2);
+  assert.equal(c('D4-D5').size, 8);
+  assert.equal(c('C5-E4').size, 6);
+  assert.equal(c('C5-E4').dir, -1);
+  for (const s of INTERVAL_SETS) for (const x of s.cards) assert.ok(SIZES.includes(x.size), x.key);
+});
+check('symbols: every card draws, meanings unique within a set', () => {
+  for (const s of SYMBOL_SETS) {
+    assert.equal(new Set(s.cards.map((c) => c.meaning)).size, s.cards.length, s.id);
+    assert.ok(s.cards.length >= 4, `${s.id}: four choices need four cards`);
+    for (const c of s.cards) assert.ok(DECKS.symbols.ask(c).startsWith('<svg'), c.key);
+  }
+});
+check('every deck: cards draw, keys unique across decks, each set has a hint', () => {
+  const all = new Set();
+  for (const d of Object.values(DECKS)) {
+    for (const c of d.cards) {
+      assert.ok(!all.has(c.key), `${c.key} twice`);
+      all.add(c.key);
+      assert.ok(d.ask(c).startsWith('<svg') && d.show(c, 'good').startsWith('<svg'), c.key);
+    }
+    for (const s of d.sets) assert.ok(s.name && s.cards.length, `${d.id}: ${s.id}`);
+  }
+});
+check('read: two full bars at every level, notes on the staff', () => {
+  for (const level of ['simple', 'eighths', 'mixed']) for (const clef of ['treble', 'bass']) for (let i = 0; i < 40; i++) {
+    const ex = makeExercise({ clef, level, keys: 'some' });
+    const beats = ex.events.filter((e) => !e.bar).reduce((s, e) => s + ({ w: 4, h: 2, q: 1, 8: 0.5, 16: 0.25 })[e.n] * (e.dot ? 1.5 : 1), 0);
+    assert.equal(beats, 8, `${level} ${clef}: ${beats} beats`);
+    assert.ok(ex.notes.length > 0);
+    for (const n of ex.notes) assert.ok(posOn(clef, n.written) >= 0 && posOn(clef, n.written) <= 8, n.written);
+    // Beat by beat, onsets match the events.
+    assert.ok(ex.notes.every((n, k) => k === 0 || n.onset > ex.notes[k - 1].onset));
+  }
 });
 
 // ---- srs

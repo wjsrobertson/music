@@ -12,13 +12,14 @@ const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 // Old card key → new key, or null for a card removed. Read by store.js on load and by backup.js.
 export const KEY_MOVES = {};
 
+// A note: a letter, an accidental or none ('#' sharp, 'b' flat, 'n' natural: Keys, 2026-12-17), an octave.
 export function parseNote(name) {
-  const m = /^([A-G])(-?\d)$/.exec(name);
+  const m = /^([A-G])(#|b|n)?(-?\d)$/.exec(name);
   if (!m) throw new Error(`not a note: ${name}`);
-  return { letter: m[1], octave: Number(m[2]) };
+  return { letter: m[1], acc: m[2] || '', octave: Number(m[3]) };
 }
 
-// Diatonic steps from C0: one per line or space on a staff.
+// Diatonic steps from C0: one per line or space on a staff (an accidental doesn't move a note's place).
 export function stepOf(name) {
   const { letter, octave } = parseNote(name);
   return octave * 7 + LETTERS.indexOf(letter);
@@ -29,8 +30,8 @@ export function noteOfStep(step) {
 }
 
 export function midiOf(name) {
-  const { letter, octave } = parseNote(name);
-  return (octave + 1) * 12 + SEMITONES[LETTERS.indexOf(letter)];
+  const { letter, acc, octave } = parseNote(name);
+  return (octave + 1) * 12 + SEMITONES[LETTERS.indexOf(letter)] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0);
 }
 
 export const CLEFS = {

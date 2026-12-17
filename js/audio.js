@@ -44,12 +44,12 @@ function struck(ac, f, t, dur, level = 0.32) {
 }
 
 // A held note: steady until its end, then a quick release, so how long it lasts is what's heard.
-function held(ac, f, t, dur) {
+function held(ac, f, t, dur, gain = 1) {
   const out = ac.createGain();
   const end = t + Math.max(0.06, dur - 0.04);
   out.gain.setValueAtTime(0.0001, t);
-  out.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
-  out.gain.setValueAtTime(0.18, t + 0.08);
+  out.gain.exponentialRampToValueAtTime(0.22 * gain, t + 0.01);
+  out.gain.setValueAtTime(0.18 * gain, t + 0.08);
   out.gain.exponentialRampToValueAtTime(0.0001, end + 0.03);
   out.connect(ac.destination);
   [[1, 1, 'triangle'], [2, 0.25, 'sine']].forEach(([mult, amp, type]) => {
@@ -104,3 +104,35 @@ export function playRhythm(str, { bpm = 80, pitch = 'A4' } = {}) {
   }
   for (let b = 0; b < Math.ceil(at - 1e-9); b++) tick(ac, t0 + b * beat, b === 0);
 }
+
+// A phrase: [{ notes: ['F#4', 'A4'], beats, rest, gain, short }], each held for its length (staccato:
+// a third of it), at `bpm`, optionally over a tick on each beat. For Keys, Intervals, Read and Symbols
+// (2026-12-17). Returns when it starts, in the context's time, so Read can line taps up with it.
+export function playPhrase(items, { bpm = 80, ticks = false, countIn = 0, gain = 1 } = {}) {
+  const ac = context();
+  stopAll();
+  const beat = 60 / bpm;
+  const t0 = ac.currentTime + 0.08;
+  for (let b = 0; b < countIn; b++) tick(ac, t0 + b * beat, b === 0);
+  const start = t0 + countIn * beat;
+  let at = 0;
+  for (const it of items) {
+    if (!it.rest) {
+      for (const n of it.notes) {
+        const dur = it.beats * beat * (it.short ? 0.33 : 1);
+        held(ac, freqOf(n), start + at * beat, dur, (it.gain ?? 1) * gain);
+      }
+    }
+    at += it.beats;
+  }
+  if (ticks) for (let b = 0; b < Math.ceil(at - 1e-9); b++) tick(ac, start + b * beat, b % 4 === 0);
+  return { start, beat, ac };
+}
+
+// A short note for a tap, at once (Read's "In time").
+export function tapNote(name) {
+  const ac = context();
+  struck(ac, freqOf(name), ac.currentTime + 0.005, 0.8, 0.28);
+}
+
+export const audioNow = () => context().currentTime;

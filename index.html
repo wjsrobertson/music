@@ -35,6 +35,27 @@
       <button type="button" role="radio" data-page="practise" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
       <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
     </div>
+    <div class="page-switch" hidden data-section="keys" role="radiogroup" aria-label="Keys page">
+      <button type="button" role="radio" data-page="learn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
+      <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
+      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+    </div>
+    <div class="page-switch" hidden data-section="intervals" role="radiogroup" aria-label="Intervals page">
+      <button type="button" role="radio" data-page="learn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
+      <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
+      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+    </div>
+    <div class="page-switch" hidden data-section="read" role="radiogroup" aria-label="Read page">
+      <button type="button" role="radio" data-page="learn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
+      <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
+      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+    </div>
+    <div class="page-switch" hidden data-section="symbols" role="radiogroup" aria-label="Symbols page">
+      <button type="button" role="radio" data-page="learn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
+      <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
+      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+    </div>
+    <h1 class="section-title" data-section="more" hidden>More</h1>
     <h1 class="section-title" data-section="settings" hidden>Settings</h1>
   </header>
 
@@ -196,6 +217,175 @@
     <section id="page-rhythm-practise" class="page" aria-label="Rhythm: practise" hidden></section>
     <section id="page-rhythm-progress" class="page" aria-label="Rhythm: progress" hidden><div class="progress"></div></section>
 
+    <!-- Keys (2026-12-17): sharps, flats, naturals, key signatures. Examples are .learn-score: notes as
+         NOTE:LENGTH=label, chords joined with +, | for a barline (app.js parseScore); tap one to hear it. -->
+    <section id="page-keys-learn" class="page" aria-label="Keys: learn" hidden>
+      <details class="learn">
+        <summary>Sharps, flats and naturals</summary>
+        <p>A <b>sharp</b> (♯) raises a note a half step: the very next key up on a piano, often a black
+          key. A <b>flat</b> (♭) lowers it a half step. A <b>natural</b> (♮) cancels either. The sign
+          goes just before the note, on the same line or space.</p>
+        <div class="learn-score" data-score="F4:w=F F#4:w=F♯ | B4:w=B Bb4:w=B♭"></div>
+        <p>Every black key has two names: the one above F is F♯, and it's also G♭, the one below G.</p>
+      </details>
+      <details class="learn">
+        <summary>An accidental lasts the bar</summary>
+        <p>A sharp, flat or natural written beside a note is an <b>accidental</b>. It holds for that
+          note for the rest of the bar; the barline cancels it.</p>
+        <div class="learn-score" data-ts="4/4" data-score="F#4:q=F♯ F4:q=F♯ F4:h=F♯ | F4:w=F"></div>
+      </details>
+      <details class="learn">
+        <summary>Key signatures</summary>
+        <p>Rather than mark the same notes sharp or flat every time, a piece sets them once, at the start
+          of every line: the <b>key signature</b>. Every note of that letter, in every octave, is sharp or
+          flat, unless an accidental says otherwise.</p>
+        <div class="learn-score" data-key="G" data-score="G4:w=G F4:w=F♯ F5:w=F♯ Fn5:w=F"></div>
+        <p>In G major, the one sharp is on F: every F is F♯. A natural turns one back for the bar.</p>
+      </details>
+      <details class="learn">
+        <summary>Which key? Sharps</summary>
+        <p>Sharps always come in the same order: <b>F C G D A E B</b> ("Father Charles Goes Down And
+          Ends Battle"). To name the key, go a half step up from the last sharp: one sharp (F♯) is
+          G major; two (F♯ C♯), D major.</p>
+        <div class="learn-score" data-key="D" data-score=""></div>
+        <p class="muted small">D major: F♯ and C♯. C♯ up a half step is D.</p>
+      </details>
+      <details class="learn">
+        <summary>Which key? Flats</summary>
+        <p>Flats come in the opposite order: <b>B E A D G C F</b> ("Battle Ends And Down Goes Charles'
+          Father"). One flat is F major. With more, the <b>second-last flat</b> names the key: B♭ E♭ is
+          B♭ major; B♭ E♭ A♭, E♭ major.</p>
+        <div class="learn-score" data-key="Eb" data-score=""></div>
+        <p class="muted small">E♭ major: B♭, E♭ and A♭. The second-last is E♭.</p>
+      </details>
+      <details class="learn">
+        <summary>Major and minor</summary>
+        <p>Each key signature also stands for a minor key, three half steps below the major: G major's
+          one sharp is also E minor's. Which one a piece is in shows in its notes, often the last one.
+          Practise asks for the major key.</p>
+      </details>
+      <details class="learn">
+        <summary>How practice works</summary>
+        <p>Sharps and flats: name a note with its sign. Notes in a key: say what a plain note really
+          is under the key signature. Key signatures: name the major key. With letters, the answers are
+          three rows: sharps, plain and flats. On the piano, the black keys count, and F♯ and G♭ are the
+          same key.</p>
+      </details>
+    </section>
+    <section id="page-keys-practise" class="page" aria-label="Keys: practise" hidden></section>
+    <section id="page-keys-progress" class="page" aria-label="Keys: progress" hidden><div class="progress"></div></section>
+
+    <!-- Intervals (2026-12-17): the distance between two notes, read by its shape. -->
+    <section id="page-intervals-learn" class="page" aria-label="Intervals: learn" hidden>
+      <details class="learn">
+        <summary>What an interval is</summary>
+        <p>An <b>interval</b> is the distance between two notes. Count both notes and every letter
+          between: E up to G is a <b>3rd</b> (E, F, G). The same note twice is a unison; the same letter
+          eight notes up is an <b>octave</b>.</p>
+        <div class="learn-score" data-score="E4:w=1 F4:w=2 G4:w=3 | E4:w=E G4:w=G"></div>
+      </details>
+      <details class="learn">
+        <summary>Read the shape, not the notes</summary>
+        <p>Fluent readers don't count: they see the shape. <b>Odd</b> intervals (3rd, 5th, 7th) join
+          line to line, or space to space:</p>
+        <div class="learn-score" data-score="E4:h=3rd G4:h | E4:h=5th B4:h | E4:h=7th D5:h"></div>
+        <p><b>Even</b> intervals (2nd, 4th, 6th, octave) join line to space, or space to line:</p>
+        <div class="learn-score" data-score="E4:h=2nd F4:h | E4:h=4th A4:h | E4:h=6th C5:h | E4:h=8ve E5:h"></div>
+        <p>Then the size: a 3rd is the next line up; a 5th skips one line; a 7th skips two.</p>
+      </details>
+      <details class="learn">
+        <summary>Steps and skips</summary>
+        <p>A <b>2nd</b> is a step, to the next letter; a <b>3rd</b> is a skip, missing one out. Most
+          tunes move mostly by steps and skips, so these two are the ones to know at a glance.</p>
+        <div class="learn-score" data-score="C5:q=step D5:q E5:q=skip C5:q | D5:q=step E5:q F5:q=skip D5:q | E5:w"></div>
+      </details>
+      <details class="learn">
+        <summary>Notes together</summary>
+        <p>Two notes sounding at once are stacked: a <b>harmonic</b> interval. They're read the same
+          way. A 2nd is too close to stack, so its notes sit either side of the stem, touching.</p>
+        <div class="learn-score" data-score="E4+G4:w=3rd E4+B4:w=5th G4+A4:w=2nd E4+E5:w=8ve"></div>
+      </details>
+      <details class="learn">
+        <summary>Major, minor and perfect</summary>
+        <p>Intervals with the same number can differ by a half step: C up to E is a <b>major</b> 3rd
+          (four half steps), C up to E♭ a <b>minor</b> 3rd (three). 4ths, 5ths and octaves are called
+          <b>perfect</b>. The number comes from the staff; the quality needs the sharps and flats too.
+          Practise asks the number.</p>
+        <div class="learn-score" data-score="C4:h=major E4:h | C4:h=minor Eb4:h"></div>
+      </details>
+      <details class="learn">
+        <summary>How practice works</summary>
+        <p>Two notes, one after the other (up or down) or together: tap the interval, 2nd to 8ve (an
+          octave). On a keyboard, 2 to 8 answer.</p>
+      </details>
+    </section>
+    <section id="page-intervals-practise" class="page" aria-label="Intervals: practise" hidden></section>
+    <section id="page-intervals-progress" class="page" aria-label="Intervals: progress" hidden><div class="progress"></div></section>
+
+    <!-- Read (2026-12-17): sight-reading two new bars at a time (js/read.js). -->
+    <section id="page-read-learn" class="page" aria-label="Read: learn" hidden>
+      <details class="learn">
+        <summary>Before you play</summary>
+        <p>Look the music over first: the <b>clef</b>, the <b>key signature</b> (which notes are sharp or
+          flat), the <b>time signature</b> (how many beats in a bar), and anything unusual: high or low
+          notes, accidentals, rests. Find the first note before you start.</p>
+      </details>
+      <details class="learn">
+        <summary>Keep going</summary>
+        <p>Sight-reading means not stopping. A wrong note is over the moment it's played; stopping to put
+          it right loses the beat, which everyone listening notices more. Read marks a slip in red and
+          moves on, and so should you.</p>
+      </details>
+      <details class="learn">
+        <summary>Read ahead, in shapes</summary>
+        <p>Keep your eyes a note or two ahead of the one you're playing. Read the step or skip to the next
+          note (Intervals) rather than naming each from scratch, and each beamed group as one beat
+          (Rhythm).</p>
+      </details>
+      <details class="learn">
+        <summary>Rhythm first</summary>
+        <p>If something has to give, keep the beat and lose a note, not the other way round. Choose a
+          slow speed in Options until reading in time is easy, then raise it.</p>
+      </details>
+      <details class="learn">
+        <summary>How Read works</summary>
+        <p>Each Read is two new bars of 4/4, made from Options: the clef, the rhythm (Simple: quarters,
+          halves and wholes; Eighths; Mixed: sixteenths, dots and rests), the keys, and the way to read.</p>
+        <p><b>Name the notes:</b> tap them in order. With letters the letter is enough; on the piano the
+          key's sharps and flats count. <b>In time:</b> tap Start, let four ticks go by, then tap each
+          note on its beat. Green is right and in time, amber the right note off the beat, red wrong or
+          missed. <b>Hear it</b> plays the bars.</p>
+      </details>
+    </section>
+    <section id="page-read-practise" class="page" aria-label="Read: practise" hidden></section>
+    <section id="page-read-progress" class="page" aria-label="Read: progress" hidden><div class="progress"></div></section>
+
+    <!-- Symbols (2026-12-17): its Learn is built from its cards (app.js), so each mark looks as Practise shows it. -->
+    <section id="page-symbols-learn" class="page" aria-label="Symbols: learn" hidden>
+      <p class="muted learn-intro">The other marks in music say how to play the notes: how loud, how each
+        note is played, where to go next, and how fast. Most are Italian words, or their first letters.
+        Tap one to hear it.</p>
+      <div class="symbol-learn"></div>
+    </section>
+    <section id="page-symbols-practise" class="page" aria-label="Symbols: practise" hidden></section>
+    <section id="page-symbols-progress" class="page" aria-label="Symbols: progress" hidden><div class="progress"></div></section>
+
+    <!-- More: the sections without a tab of their own, and Settings. -->
+    <section id="page-more-more" class="page" aria-label="More" hidden>
+      <div class="more-list">
+        <button type="button" class="more-row" data-go="symbols">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20c2-6 3-11 7-15M10 11h7M5 20h6"/></svg>
+          <span><b>Symbols</b><span class="muted small">Dynamics, articulation, repeats, tempo</span></span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="more-row" data-go="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+          <span><b>Settings</b><span class="muted small">Answers, sound, theme, backup</span></span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </section>
+
     <section id="page-settings-settings" class="page" aria-label="Settings" hidden>
       <div class="settings">
         <div class="setting">
@@ -259,7 +449,8 @@
     </section>
   </main>
 
-  <!-- The sections: Notes (pitch), Rhythm (length, 2026-12-17), and Settings. -->
+  <!-- The sections (2026-12-17): Notes, Rhythm, Keys, Intervals, Read; More holds Symbols and Settings, as
+       learnthai's More: six tabs fit a phone, eight would not. -->
   <nav class="tabbar" aria-label="Sections">
     <button type="button" data-section="notes" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
@@ -269,9 +460,21 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3.5 18h-13z"/><path d="M12 16l5-11"/><path d="M7.5 13h9"/></svg>
       <span>Rhythm</span>
     </button>
-    <button type="button" data-section="settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
-      <span>Settings</span>
+    <button type="button" data-section="keys">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v18M15 3v18M4.5 9.5l15-3M4.5 17.5l15-3"/></svg>
+      <span>Keys</span>
+    </button>
+    <button type="button" data-section="intervals">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="7" r="2.6"/><path d="M9 15l6-6" stroke-dasharray="2 2.4"/></svg>
+      <span>Intervals</span>
+    </button>
+    <button type="button" data-section="read">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Read</span>
+    </button>
+    <button type="button" data-section="more">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      <span>More</span>
     </button>
   </nav>
 
@@ -281,6 +484,25 @@
       <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
     </div>
     <div id="sets-list" class="sets-list"></div>
+    <div class="dialog-foot"><button class="btn primary" type="button" data-close>Done</button></div>
+  </dialog>
+
+  <dialog id="read-dialog" aria-labelledby="read-title">
+    <div class="dialog-head">
+      <h2 id="read-title">Read options</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="setting"><h2>Clef</h2>
+      <div class="seg" data-setting="readClef" role="radiogroup" aria-label="Clef"><button type="button" data-value="treble">Treble</button><button type="button" data-value="bass">Bass</button></div></div>
+    <div class="setting"><h2>Rhythm</h2>
+      <div class="seg" data-setting="readLevel" role="radiogroup" aria-label="Rhythm"><button type="button" data-value="simple">Simple</button><button type="button" data-value="eighths">Eighths</button><button type="button" data-value="mixed">Mixed</button></div>
+      <p class="muted small">Simple: quarters, halves, wholes. Mixed adds sixteenths, dots and rests.</p></div>
+    <div class="setting"><h2>Keys</h2>
+      <div class="seg" data-setting="readKeys" role="radiogroup" aria-label="Keys"><button type="button" data-value="c">C major</button><button type="button" data-value="some">C, G, D, F, B♭</button></div></div>
+    <div class="setting"><h2>Read by</h2>
+      <div class="seg" data-setting="readMode" role="radiogroup" aria-label="Read by"><button type="button" data-value="notes">Naming the notes</button><button type="button" data-value="time">Playing in time</button></div></div>
+    <div class="setting"><h2>Speed, in time</h2>
+      <div class="seg" data-setting="readBpm" role="radiogroup" aria-label="Beats a minute"><button type="button" data-value="50">50</button><button type="button" data-value="72">72</button><button type="button" data-value="96">96</button><button type="button" data-value="120">120</button></div></div>
     <div class="dialog-foot"><button class="btn primary" type="button" data-close>Done</button></div>
   </dialog>
 

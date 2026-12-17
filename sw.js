@@ -10,7 +10,7 @@
 // - Anything else is network-first, falling back to the cache.
 
 // Bump when SHELL changes, so stale entries are dropped.
-const SHELL_CACHE = 'readmusic-shell-v2';  // v2 (2026-12-17): Rhythm's files
+const SHELL_CACHE = 'readmusic-shell-v3';  // v3 (2026-12-17): Keys, Intervals, Read and Symbols
 const SHELL = [
   '',
   'styles.css',
@@ -20,13 +20,18 @@ const SHELL = [
   'js/backup.js',
   'js/decks.js',
   'js/glyphs.js',
+  'js/intervals.js',
+  'js/keys.js',
   'js/notes.js',
   'js/practice.js',
   'js/progress.js',
+  'js/read.js',
   'js/rhythm.js',
+  'js/score.js',
   'js/srs.js',
   'js/staff.js',
   'js/store.js',
+  'js/symbols.js',
   'app.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

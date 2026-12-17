@@ -6,10 +6,14 @@ import { rhythmSvg } from './rhythm.js';
 import { dayKey } from './srs.js';
 import { loadStore, saveStore, settings, setSetting, resetProgress } from './store.js';
 import { exportBackup, loadBackup } from './backup.js';
-import { playNote, playRhythm } from './audio.js';
+import { playNote, playRhythm, playPhrase } from './audio.js';
 import { DECKS } from './decks.js';
 import { Practice } from './practice.js';
 import { renderProgress } from './progress.js';
+import { scoreSvg } from './score.js';
+import { sounding } from './keys.js';
+import { Reader, renderReadProgress } from './read.js';
+import { SYMBOL_SETS, symbolsDeck } from './symbols.js';
 import { APP_VERSION } from '../version.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -18,11 +22,21 @@ const $ = (sel) => document.querySelector(sel);
 // Sections are the tab bar; a section's pages are the switch at the top (2026-12-17, the user's call,
 // as learnthai's). Each section comes back to the page it was last on, kept in the store's `nav`
 // (this device's own: not backed up). A page's element is #page-<section>-<page>.
+// A section new to its subject opens on Learn the first time; Notes, on Practise. Symbols and Settings
+// have no tab: they're reached from More, whose tab stays lit for them (TAB_OF).
+const LPP = ['learn', 'practise', 'progress'];
 const SECTIONS = {
-  notes: { pages: ['learn', 'practise', 'progress'], first: 'practise' },
-  rhythm: { pages: ['learn', 'practise', 'progress'], first: 'learn' },
+  notes: { pages: LPP, first: 'practise' },
+  rhythm: { pages: LPP, first: 'learn' },
+  keys: { pages: LPP, first: 'learn' },
+  intervals: { pages: LPP, first: 'learn' },
+  read: { pages: LPP, first: 'learn' },
+  symbols: { pages: LPP, first: 'learn' },
+  more: { pages: ['more'], first: 'more' },
   settings: { pages: ['settings'], first: 'settings' },
 };
+const TAB_OF = { symbols: 'more', settings: 'more' };
+let reader = null;
 const practices = {};
 let shown = { section: 'notes', page: 'practise' };
 
@@ -37,17 +51,32 @@ function showPage(sec, p) {
   document.querySelectorAll('.section-bar > [data-section]').forEach((el) => { el.hidden = el.dataset.section !== sec; });
   document.querySelectorAll(`.page-switch[data-section="${sec}"] [data-page]`).forEach((b) => b.setAttribute('aria-checked', b.dataset.page === p));
   document.querySelectorAll('.tabbar [data-section]').forEach((b) => {
-    if (b.dataset.section === sec) b.setAttribute('aria-current', 'page');
+    if (b.dataset.section === (TAB_OF[sec] || sec)) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   const s = loadStore();
   s.nav = { section: sec, pages: { ...(s.nav?.pages || {}), [sec]: p } };
   saveStore(s);
-  if (p === 'progress') renderProgress(DECKS[sec], $(`#page-${sec}-progress .progress`));
-  if (p === 'practise') practiceFor(sec).resume();
+  if (p === 'progress') {
+    if (sec === 'read') renderReadProgress($('#page-read-progress .progress'));
+    else renderProgress(DECKS[sec], $(`#page-${sec}-progress .progress`));
+  }
+  if (p === 'practise') (sec === 'read' ? readerNow() : practiceFor(sec)).resume();
   if (p === 'settings') renderSettings();
   window.scrollTo(0, 0);
 }
+
+function readerNow() {
+  return (reader ||= new Reader($('#page-read-practise'), { onOptions: () => { readChanged = false; $('#read-dialog').showModal(); } }));
+}
+let readChanged = false;
+$('#read-dialog').addEventListener('click', (e) => { if (e.target.closest('.seg button')) readChanged = true; });
+$('#read-dialog').addEventListener('close', () => { if (readChanged) readerNow().fresh(); readChanged = false; });
+
+$('.more-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go]');
+  if (b) showSection(b.dataset.go);
+});
 
 function practiceFor(sec) {
   return (practices[sec] ||= new Practice($(`#page-${sec}-practise`), DECKS[sec], { onSets: openSets }));
@@ -66,6 +95,7 @@ $('.section-bar').addEventListener('click', (e) => {
 // Keys answer on a Practise page: A to G for notes; 1 2 3 4, q w e and h for beats.
 document.addEventListener('keydown', (e) => {
   if (shown.page !== 'practise' || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (shown.section === 'read') { if (e.key === ' ') e.preventDefault(); readerNow().key(e.key); return; }
   practiceFor(shown.section).key(e.key);
 });
 
@@ -139,6 +169,59 @@ document.querySelectorAll('.learn-rhythm').forEach((el) => {
   el.addEventListener('click', play);
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
 });
+// Keys and Intervals: a short score (data-score: NOTE:LENGTH=label, chords with +, | a barline;
+// data-key, data-ts, data-clef). Tap it to hear it, in its key.
+const LEN = { w: 4, h: 2, q: 1, 8: 0.5, 16: 0.25 };
+function parseScore(str) {
+  return str.trim() ? str.trim().split(/\s+/).map((t) => {
+    if (t === '|' || t === '||' || t === 'end') return { bar: t };
+    const [body, label] = t.split('=');
+    const [notes, len] = body.split(':');
+    const dot = len.endsWith('.');
+    return { notes: notes.split('+'), n: dot ? len.slice(0, -1) : len, dot, label: label?.replace(/_/g, ' ') };
+  }) : [];
+}
+document.querySelectorAll('.learn-score').forEach((el) => {
+  const events = parseScore(el.dataset.score);
+  const key = el.dataset.key || '';
+  el.innerHTML = scoreSvg({ clef: el.dataset.clef || 'treble', key, ts: el.dataset.ts || '', events, minWidth: 110, bottom: 40 });
+  if (!events.some((e) => e.notes)) return;
+  el.setAttribute('role', 'button');
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('aria-label', 'Play this example');
+  const play = () => {
+    // A bar's accidentals hold to its end, as the page says.
+    let held = {};
+    const items = [];
+    for (const e of events) {
+      if (e.bar) { held = {}; continue; }
+      const notes = e.notes.map((n) => {
+        const m = /^([A-G])(#|b|n)?(-?\d)$/.exec(n);
+        if (m[2]) held[m[1] + m[3]] = m[2];
+        const a = held[m[1] + m[3]];
+        return sounding(a ? `${m[1]}${a}${m[3]}` : n, key);
+      });
+      items.push({ notes, beats: LEN[e.n] * (e.dot ? 1.5 : 1) });
+    }
+    playPhrase(items, { bpm: 96 });
+  };
+  el.addEventListener('click', play);
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+});
+
+// Symbols' Learn: each set, its marks as Practise draws them, with their meanings.
+$('.symbol-learn').innerHTML = SYMBOL_SETS.map((set) => `
+  <details class="learn">
+    <summary>${set.name}: ${set.hint.toLowerCase()}</summary>
+    ${set.cards.map((c) => `<button type="button" class="symbol-row" data-key="${c.key}">
+      <span class="symbol-art" aria-hidden="true">${symbolsDeck.show(c, '')}</span>
+      <span class="symbol-text"><b>${c.short}</b><span>${c.meaning}</span></span></button>`).join('')}
+  </details>`).join('');
+$('.symbol-learn').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-key]');
+  if (b) symbolsDeck.play(symbolsDeck.byKey[b.dataset.key]);
+});
+
 document.querySelectorAll('.good-sec').forEach((el) => { el.textContent = settings().goodSec; });
 
 // ---- Settings ---------------------------------------------------------------------------------
@@ -227,7 +310,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 $('#update-btn').addEventListener('click', () => location.reload());
 
 // tools/phone_shots.py plays rounds through this (?test): it needs to know the right answers.
-if (new URLSearchParams(location.search).has('test')) window.__readmusic = { practices, practiceFor, DECKS };
+if (new URLSearchParams(location.search).has('test')) window.__readmusic = { practices, practiceFor, DECKS, readerNow };
 
 applyTheme();
 const last = loadStore().nav?.section;

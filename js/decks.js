@@ -75,4 +75,9 @@ export const rhythmDeck = {
   setPreview: (s) => rhythmSvg(s.cards.slice(0, 3).map((c) => c.rhythm).join(' ')),
 };
 
-export const DECKS = { notes: notesDeck, rhythm: rhythmDeck };
+import { keysDeck } from './keys.js';
+import { intervalsDeck } from './intervals.js';
+import { symbolsDeck } from './symbols.js';
+
+// Keys, Intervals and Symbols (2026-12-17) define their decks beside their cards.
+export const DECKS = { notes: notesDeck, rhythm: rhythmDeck, keys: keysDeck, intervals: intervalsDeck, symbols: symbolsDeck };

@@ -141,7 +141,12 @@ main {
 .staff path { fill: currentColor; }  /* clefs, noteheads, notes, rests, ties: all in the staff's colour */
 .staff .note.good { color: var(--good); }
 .staff .note.again { color: var(--again); }
-.staff .note.intro { color: var(--accent); }
+.staff .note.intro, .staff .note.current { color: var(--accent); }
+.staff .note.hard { color: var(--hard); }
+/* Scores (js/score.js): 2.4 px to a unit in a card (a staff space is 24 px), 1.9 in Learn; shrunk only to fit. */
+.staff.score { width: calc(var(--w) * 1.9px); max-width: 100%; display: block; margin: 0 auto; }
+.practise-card .staff.score { width: calc(var(--w) * 2.4px); }
+.staff .acc, .staff .keysig, .staff .dyn { fill: currentColor; }
 .staff .note-label { fill: currentColor; font-size: 11px; font-weight: 700; }
 /* Rhythms (js/rhythm.js): drawn at one size, 1.6 px to a unit (a staff space is 16 px), so Learn's
    examples all match and the widest (a bar of eighths) fits a phone unshrunk; 3 px in a Practise card. */
@@ -150,6 +155,12 @@ main {
 .staff .stem, .staff .barline { stroke: currentColor; stroke-width: 1.1; }
 .staff .beam, .staff .tie { fill: currentColor; }
 .staff .ts { fill: currentColor; font: 700 17px Georgia, "Times New Roman", serif; }
+.staff .ts5 { fill: currentColor; font: 700 25px Georgia, "Times New Roman", serif; }
+.staff .hairpin, .staff .volta { fill: none; stroke: currentColor; stroke-width: 1.1; }
+.staff .rdot { fill: currentColor; }
+.staff .direction { fill: currentColor; font: italic 11px Georgia, "Times New Roman", serif; }
+.staff .tempo { fill: currentColor; font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.staff .volta-label { fill: currentColor; font-size: 9px; font-weight: 700; }
 .staff .rhythm-label { fill: var(--muted); font-size: 9px; font-weight: 600; }
 .prompt { text-align: center; margin: 4px 0 0; min-height: 2.9em; }
 .prompt.good, .prompt.hard, .prompt.again { font-weight: 600; }
@@ -160,6 +171,23 @@ main {
 
 .pad.letters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .pad.beats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+/* Keys: every letter flat, plain and sharp (three rows of 7, 46 tall); key names (three rows of 5). */
+.pad.spelled { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.pad.spelled .letter { min-height: 46px; font-size: 1.05rem; }
+.pad.key-names { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pad.key-names .letter { min-height: 48px; font-size: 1.1rem; }
+.pad.intervals { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.pad.intervals .letter { font-size: .95rem; padding: 0; }
+/* Symbols: four meanings, two by two, each up to three lines. */
+.pad.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pad .choice {
+  min-height: 64px; padding: 6px 10px 6px 8px; border-radius: 12px; text-align: left;
+  border: 1px solid var(--control-border); background: var(--control); color: var(--ink);
+  font-size: .875rem; line-height: 1.25; cursor: pointer; touch-action: manipulation;
+  display: flex; gap: 8px; align-items: center;
+}
+.pad .choice:active { background-image: linear-gradient(var(--press), var(--press)); }
+.choice-n { color: var(--muted); font-size: .75rem; font-weight: 700; }
 .pad .letter {
   min-height: 56px; border-radius: 12px;
   border: 1px solid var(--control-border); background: var(--control); color: var(--ink);
@@ -187,6 +215,11 @@ main {
   background: var(--piano-black); border-radius: 0 0 5px 5px;
   pointer-events: none;
 }
+/* Black keys as answers (Keys, Read): tappable, over the white ones. */
+.keys button.black { pointer-events: auto; border: 0; padding: 0; cursor: pointer; z-index: 1; touch-action: manipulation; }
+.keys .black.good { background: var(--good) !important; }
+.keys .black.again { background: var(--again) !important; }
+.keys .black.show-right { box-shadow: 0 -6px 0 var(--good) inset; }
 
 .done { text-align: center; }
 .done .row { justify-content: center; margin-top: 12px; }
@@ -280,6 +313,33 @@ dialog::backdrop { background: var(--backdrop); }
 .set-name { font-weight: 600; }
 .set-staff .staff { width: 96px; color: var(--muted); }
 .set-staff .staff.rhythm { width: auto; max-width: 96px; max-height: 56px; }
+.set-staff .staff.score { width: 96px; max-height: 64px; }
+
+/* More: a list of the sections without a tab, and Settings. */
+.more-list { display: flex; flex-direction: column; gap: 8px; }
+.more-row {
+  display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; text-align: left;
+  min-height: 64px; padding: 10px 14px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.more-row svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
+.more-row > span:nth-child(2) { display: flex; flex-direction: column; }
+.more-row .chev { color: var(--muted); font-size: 1.4rem; }
+
+/* Symbols' Learn: a mark, its name and its meaning, a row each. */
+.learn-intro { margin: 0 0 12px; }
+.symbol-row {
+  display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; width: calc(100% - 32px);
+  margin: 0 16px; padding: 6px 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--ink);
+  text-align: left; cursor: pointer;
+}
+.symbol-row:last-child { margin-bottom: 8px; }
+.symbol-art .staff.score { width: 150px; }
+.symbol-text { display: flex; flex-direction: column; font-size: .9rem; }
+
+/* Read */
+.read-actions { justify-content: center; margin-top: 12px; }
+.read-card .staff.score { width: calc(var(--w) * 1.6px); }
 
 .update-bar {
   position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + var(--foot) + 12px); z-index: 20;

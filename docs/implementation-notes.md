@@ -103,3 +103,47 @@ Also, why are some notes joined together - cover that too pls".
   changed shape, so no new version or golden file. A migration (`2026-12-17-rhythm-sets`) turns on
   Rhythm's first set in a browser from before. Settings' "New notes a day" is now "New cards a day,
   in each section". Days in a row count practice in any section.
+
+## 2026-12-17: Keys, Intervals, Read and Symbols, and a More tab
+
+The user asked "what is the logical next section?", was told Keys, then sight-reading, Intervals and
+Symbols, and said "add it all pls".
+
+- **Tabs:** Notes · Rhythm · Keys · Intervals · Read · More. More lists Symbols and Settings (as
+  learnthai's More), and its tab stays lit in either (`TAB_OF` in app.js). Six tabs fit 390 wide; eight
+  wouldn't. Every section but Notes opens on Learn the first time.
+- **One renderer for real notation** (`js/score.js`): a five-line staff with clef, key signature, time
+  signature, notes with accidentals, chords, stems by position, flags and horizontal beams, rests,
+  dots, ties, barlines and repeats, articulation, dynamics, fermata/segno/coda, tempo and direction
+  words, and spans (slurs, hairpins, voltas). Noto's accidentals and dynamics are text-sized, so they're
+  scaled (0.7, 0.65). Test page: `tools/score_preview.html`. `staff.js` and `rhythm.js` still draw
+  Notes and Rhythm: they work and their look is settled; score.js could take them over later.
+- **Keys** (`js/keys.js`): sharps and flats (treble, bass), naturals, notes in a key, and key
+  signatures (sharps; flats). A note's answer is its spelled name from 21 (three rows: sharps, plain,
+  flats); a signature's, one of 15 major keys. On the piano the black keys are answers too
+  (`pc:N`), and any spelling of the key is right, so the practice loop gained per-card hooks:
+  `deck.isRight(card, value)`, `deck.pad(mode, card)`, `deck.questionFor(card)`,
+  `deck.keyAnswer(key, card)`. Notes and Rhythm don't define them and behave as before.
+- **Intervals** (`js/intervals.js`): two notes, melodic up or down, or together; answer the number,
+  2nd to 8ve (keys 2–8). Quality (major/minor/perfect) is in Learn only: the number is what the staff
+  shows, and the first thing to read at a glance.
+- **Symbols** (`js/symbols.js`): dynamics, articulation, repeats and jumps, tempo. Each card is a
+  short excerpt with the mark; the answer is its meaning from four, all from the same set, shuffled
+  each time (keys 1–4). Learn is built from the cards, so it shows each mark as Practise does. Each can
+  be heard (`playPhrase` in audio.js: per-note loudness, staccato, tempo, a ritardando).
+- **Read** (`js/read.js`): sight-reading, not cards. Two bars of 4/4 made up each time from Options
+  (clef; Simple, Eighths or Mixed rhythm; C major or C, G, D, F, B♭; bpm), read by naming the notes in
+  order or by tapping them in time after a four-tick count-in (within ¼ beat; amber is the right note
+  off the beat). Taps count on pointerdown, so timing isn't delayed by the click. A slip is marked and
+  you go on: keeping going is the skill. Melodies move mostly by step and skip; rhythms are built from
+  whole-beat units, so every group starts on a beat and eighths are always beamed. Day counts are
+  `read_n`, `read_notes`, `read_ok`, `read_timed`, `read_ontime`; Read's Progress shows them.
+- **Saved progress:** the new cards are `keys:…`, `intervals:…`, `symbols:…` in the same `items`; sets
+  in the same `sets`; day counts apart by prefix (`keys_`, `int_`, `sym_`, `read_`). No backup section
+  changed shape, so no new version or golden file: the day log merges any field by max, so old
+  versions keep the new fields too. Migration `2026-12-17-more-sections` turns on each new section's
+  first set. Read's options are settings (`readClef` …), which back up with the rest.
+- **Checks:** `tools/check.mjs` checks key signatures and spelled answers, interval sizes, that each
+  Symbols set has four distinct meanings, that every card of every deck draws and keys are unique
+  across decks, and that Read's bars always add to 8 beats with notes on the staff.
+  `tools/phone_shots.py` plays rounds in all five decks and a Read, and shoots every page.

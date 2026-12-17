@@ -1,0 +1,18 @@
+<!DOCTYPE html><html data-theme="light"><head><link rel="stylesheet" href="../styles.css"></head><body style="padding:10px;background:#fff">
+<!-- A page of everything js/score.js draws, to check it by eye: http://localhost:8766/tools/score_preview.html -->
+<div id="o" style="width:1100px"></div>
+<script type="module">
+import { scoreSvg } from '../js/score.js';
+const S = (o) => `<div style="margin:4px 0">${scoreSvg(o).replace(/style="--w:([0-9.]+)"/, (m,w)=>'style="width:'+(w*2.4)+'px"')}</div>`;
+document.querySelector('#o').innerHTML = [
+ S({clef:'treble', key:'D', ts:'4/4', events:[
+   {notes:['C4'],n:'q'},{notes:['G4'],n:'q'},{notes:['B4'],n:'q'},{notes:['F5'],n:'q'},{bar:'|'},
+   {notes:['E4'],n:'8',beam:1},{notes:['G4'],n:'8',beam:1},{notes:['D5'],n:'8',beam:2},{notes:['B4'],n:'8',beam:2},
+   {notes:['A4'],n:'16',beam:3},{notes:['B4'],n:'16',beam:3},{notes:['C5'],n:'8',beam:3},{notes:['G5'],n:'8',dot:true,beam:4},{notes:['E5'],n:'16',beam:4},{bar:'end'}], minWidth: 300}),
+ S({clef:'bass', key:'Eb', ts:'3/4', events:[
+   {notes:['G2'],n:'h',dot:true},{bar:'|'},{notes:['F#3'],n:'q'},{notes:['Bn2'],n:'q', art:'staccato'},{notes:['Db3'],n:'q', art:'accent'},{bar:'|'},
+   {notes:['C3','E3','G3'],n:'h', above:'fermata'},{notes:['A2','B2'],n:'q'},{bar:'repR'}]}),
+ S({clef:'treble', events:[{bar:'repL'},{notes:['E4'],n:'w', below:'mf'},{notes:['G4'],n:'h',tie:true},{notes:['G4'],n:'h', above:'!Allegro'},{notes:['A5'],n:'8'},{notes:['E4'],n:'8'},{notes:['D5'],n:'16'},{rest:true,n:'q'},{rest:true,n:'8'},{rest:true,n:'h'},{rest:true,n:'w'},{notes:['C5'],n:'q',art:'tenuto', above:'segno'},{notes:['F4'],n:'q',above:'coda', below:'rit.'},{bar:'||'}],
+   spans:[{type:'slur',from:4,to:6},{type:'cresc',from:1,to:3},{type:'volta',from:12,to:13,label:'1.'}]}),
+].join('');
+</script></body></html>

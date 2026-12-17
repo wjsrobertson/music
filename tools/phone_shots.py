@@ -77,7 +77,8 @@ def play_round(ws, sec, p, tag):
     """A whole round on a section's Practise page: a new card's own answer; each test card wrong the
     first time it's seen (another answer from the pad), then right."""
     cur = f"(() => {{ const r = window.__readmusic, pr = r.practiceFor('{sec}'), c = pr.current; return c ? [pr.deck.answer(pr.deck.byKey[c.key]), !!c.intro, pr.awaiting, c.key, pr.locked] : null; }})()"
-    answers = js(ws, f"[...document.querySelectorAll('#page-{sec}-practise .pad [data-answer]')].map(b => b.dataset.answer)")
+    # The pad can change from card to card (Keys, Symbols), so the wrong answer comes from the pad shown.
+    pad = f"[...document.querySelectorAll('#page-{sec}-practise .pad [data-answer]')].map(b => b.dataset.answer)"
     missed, steps = set(), 0
     shot(ws, p('1-new'))
     while (c := js(ws, cur)) and steps < 80:
@@ -87,7 +88,8 @@ def play_round(ws, sec, p, tag):
         steps += 1
         if not intro and not awaiting and key not in missed:
             missed.add(key)
-            wrong = next(a for a in answers if a != right)
+            right_now = js(ws, f"(() => {{ const pr = window.__readmusic.practiceFor('{sec}'), c = pr.deck.byKey[pr.current.key]; return {pad}.filter(a => pr.deck.isRight ? pr.deck.isRight(c, a) : a === pr.deck.answer(c)); }})()")
+            wrong = next(a for a in js(ws, pad) if a not in right_now)
             js(ws, f"document.querySelector('#page-{sec}-practise .pad [data-answer=\"{wrong}\"]').click()"); time.sleep(0.15)
             if len(missed) == 1: shot(ws, p('3-wrong'))
             continue
@@ -97,6 +99,33 @@ def play_round(ws, sec, p, tag):
     time.sleep(0.3)
     print(f'{tag}: round of {steps} taps, {len(missed)} missed once')
     shot(ws, p('4-done'))
+
+
+def go(ws, sec, page=None):
+    """To a section, by its tab, or through More for those without one; then to one of its pages."""
+    if sec in ('symbols', 'settings'):
+        js(ws, "document.querySelector('.tabbar [data-section=more]').click()"); time.sleep(0.15)
+        js(ws, f"document.querySelector('.more-list [data-go={sec}]').click()")
+    else:
+        js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()")
+    time.sleep(0.2)
+    if page: js(ws, f"document.querySelector('.page-switch[data-section={sec}] [data-page={page}]').click()"); time.sleep(0.35)
+
+
+def read_round(ws, p, tag):
+    """Read, naming the notes: a wrong letter for the first note, then every other right; the
+    summary at the end."""
+    js(ws, "window.__readmusic.readerNow().fresh()"); time.sleep(0.2)
+    shot(ws, p('read-1'))
+    n = js(ws, "window.__readmusic.readerNow().ex.notes.length")
+    for k in range(n):
+        letter = js(ws, f"window.__readmusic.readerNow().ex.notes[{k}].written[0]")
+        if k == 0: letter = next(l for l in 'CDEFGAB' if l != letter)
+        js(ws, f"""document.querySelector('#page-read-practise .pad [data-answer="{letter}"]').dispatchEvent(new PointerEvent('pointerdown', {{bubbles: true}}))""")
+        time.sleep(0.05)
+    time.sleep(0.3)
+    print(f'{tag}: read: {js(ws, "document.querySelector('#page-read-practise .prompt').textContent")!r}')
+    shot(ws, p('read-2-done'))
 
 
 def main():
@@ -129,10 +158,18 @@ def main():
                 else:
                     raise SystemExit(f'{dev}: app did not load (is the server on 8766 running?)')
                 p = lambda name: os.path.join(out, f'{label}-{theme}-{dev}-{name}.png')
-                for sec in ['notes', 'rhythm']:
-                    js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()"); time.sleep(0.2)
-                    js(ws, f"document.querySelector('.page-switch[data-section={sec}] [data-page=practise]').click()"); time.sleep(0.4)
+                for sec in ['notes', 'rhythm', 'keys', 'intervals', 'symbols']:
+                    go(ws, sec, 'practise')
                     play_round(ws, sec, lambda name: p(f'{sec}-{name}'), f'{theme} {dev} {sec}')
+                go(ws, 'read', 'practise')
+                read_round(ws, p, f'{theme} {dev}')
+                # Keys' signatures and notes in a key: on, then a round's first card shown.
+                go(ws, 'keys', 'practise')
+                js(ws, "document.querySelector('#page-keys-practise .sets-btn').click()"); time.sleep(0.2)
+                js(ws, "document.querySelectorAll('#sets-list input[value^=keys-]').forEach(i => { if (!i.checked && i.value !== 'keys-accidentals-bass') i.click(); })")
+                js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.2)
+                js(ws, "document.querySelector('#page-keys-practise .more-new-btn')?.click()"); time.sleep(0.4)
+                shot(ws, p('keys-5-more'))
                 js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
                 js(ws, "document.querySelector('#page-notes-practise .sets-btn').click()"); time.sleep(0.4)
                 shot(ws, p('4b-sets'))
@@ -155,9 +192,12 @@ def main():
                 js(ws, "document.querySelector('#sets-list input[value=bass-lines]').click()")
                 js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.3)
                 print(f'{theme} {dev}: after adding bass lines: {js(ws, "document.querySelector(\'#page-notes-practise .sets-summary\').textContent")!r}, {js(ws, "document.querySelector(\'#page-notes-practise .counts\').textContent")!r}')
-                for sec, pg in [('notes', 'learn'), ('notes', 'progress'), ('rhythm', 'learn'), ('rhythm', 'progress'), ('settings', 'settings')]:
-                    js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()"); time.sleep(0.2)
-                    if sec != 'settings': js(ws, f"document.querySelector('.page-switch[data-section={sec}] [data-page={pg}]').click()"); time.sleep(0.3)
+                go(ws, 'more'); shot(ws, p('5-more'))
+                lit = js(ws, "(document.querySelector('.tabbar [data-section=more]').click(), document.querySelector('.more-list [data-go=symbols]').click(), document.querySelector('.tabbar [aria-current=page]').dataset.section)")
+                if lit != 'more': print(f'{theme} {dev}: in Symbols, the {lit} tab is lit, not More')
+                pages = [(s, g) for s in ['notes', 'rhythm', 'keys', 'intervals', 'read', 'symbols'] for g in ('learn', 'progress')]
+                for sec, pg in pages + [('settings', 'settings')]:
+                    go(ws, sec, pg if sec != 'settings' else None)
                     if pg == 'learn':
                         js(ws, f"document.querySelectorAll('#page-{sec}-learn details').forEach(d => d.open = true)")
                         time.sleep(0.2)

@@ -5,6 +5,9 @@
 // backup upgrader (CLAUDE.md, "Saved progress and backups").
 import { DEFAULT_SETS } from './notes.js';
 import { RHYTHM_DEFAULT_SETS, RHYTHM_SETS } from './rhythm.js';
+import { KEY_DEFAULT_SETS, KEY_SETS } from './keys.js';
+import { INTERVAL_DEFAULT_SETS, INTERVAL_SETS } from './intervals.js';
+import { SYMBOL_DEFAULT_SETS, SYMBOL_SETS } from './symbols.js';
 import { moveKeys } from './backup.js';
 
 const KEY = 'readmusic:v1';
@@ -13,8 +16,14 @@ export const SETTING_DEFAULTS = {
   theme: 'dark',
   answer: 'letters',   // 'letters' | 'piano'
   sound: true,
-  newPerDay: 5,        // new notes a day
+  newPerDay: 5,        // new cards a day, in each section
   goodSec: 3,          // a right answer within this many seconds is Good, slower is Hard
+  // Read's options (2026-12-17)
+  readClef: 'treble',  // 'treble' | 'bass'
+  readLevel: 'simple', // 'simple' (quarters, halves, wholes) | 'eighths' | 'mixed' (sixteenths, dots, rests)
+  readKeys: 'c',       // 'c' | 'some' (C, G, D, F or B♭ major)
+  readMode: 'notes',   // 'notes' (name them in order) | 'time' (tap them in time)
+  readBpm: 72,
 };
 
 // Run once each, in order, by id. Never edit or remove a released one.
@@ -22,6 +31,12 @@ const MIGRATIONS = [
   // Rhythm (2026-12-17): its first set chosen, for a browser that had chosen Notes' sets before it came.
   { id: '2026-12-17-rhythm-sets', run(s) {
     if (!RHYTHM_SETS.some((x) => s.sets.includes(x.id))) s.sets.push(...RHYTHM_DEFAULT_SETS);
+  } },
+  // Keys, Intervals and Symbols (2026-12-17): each section's first set chosen, as Rhythm's was.
+  { id: '2026-12-17-more-sections', run(s) {
+    for (const [sets, defaults] of [[KEY_SETS, KEY_DEFAULT_SETS], [INTERVAL_SETS, INTERVAL_DEFAULT_SETS], [SYMBOL_SETS, SYMBOL_DEFAULT_SETS]]) {
+      if (!sets.some((x) => s.sets.includes(x.id))) s.sets.push(...defaults);
+    }
   } },
 ];
 
