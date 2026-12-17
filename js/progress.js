@@ -2,17 +2,22 @@
 // every card's state and usual answer time. Tap a card to hear it.
 import { stateOf, dayKey, DAY } from './srs.js';
 import { loadStore } from './store.js';
-import { DECKS } from './decks.js';
+import { ALL_PREFIXES } from './decks.js';
+
+// Days in a row with any practice, in any section; today not done yet doesn't break it.
+export function streakOf(s, now = Date.now()) {
+  const practised = (d) => ALL_PREFIXES.some((p) => (s.daily[dayKey(d)]?.[p + 'n'] || 0) > 0);
+  let streak = 0;
+  for (let d = practised(now) ? now : now - DAY; practised(d); d -= DAY) streak++;
+  return streak;
+}
 
 export function renderProgress(deck, el) {
   const s = loadStore();
   const now = Date.now();
   const f = (day, name) => day?.[deck.prefix + name] || 0;
   const t = s.daily[dayKey(now)];
-  // Days in a row with any practice, in any section; today not done yet doesn't break it.
-  const practised = (d) => Object.values(DECKS).some((k) => (s.daily[dayKey(d)]?.[k.prefix + 'n'] || 0) > 0);
-  let streak = 0;
-  for (let d = practised(now) ? now : now - DAY; practised(d); d -= DAY) streak++;
+  const streak = streakOf(s, now);
   const states = deck.cards.map((c) => stateOf(s.items[c.key]));
   const solid = states.filter((x) => x === 'solid').length;
   const learning = states.filter((x) => x === 'learning').length;
@@ -37,7 +42,7 @@ export function renderProgress(deck, el) {
         ${days.map((d) => `<div class="bar"><div class="bar-fill" style="height:${(100 * d.n) / max}%"></div><span>${d.label}</span></div>`).join('')}
       </div>
     </div>
-    ${deck.sets.map((set) => `
+    ${deck.sets.filter((set) => loadStore().sets.includes(set.id) || set.cards.some((c) => s.items[c.key])).map((set) => `
       <div class="card set-progress">
         <h2>${set.name}</h2>
         <div class="chips">${set.cards.map((c) => {

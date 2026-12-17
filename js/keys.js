@@ -141,7 +141,8 @@ export const keysDeck = {
   rightText: (c) => (c.kind === 'sig' ? keyLabel(c.keySig) : show(answerOf(c))),
   wrongText: (c) => `${explain(c)} Tap ${show(answerOf(c))} to go on.`,
   pad: (mode, c) => (c?.kind === 'sig' ? sigPad() : notePad(mode)),
-  keyAnswer: () => null,
+  // A letter for a plain note; on a key signature's pad, none (C, G … would be ambiguous with ♯ and ♭).
+  keyAnswer: (k, c) => (c?.kind !== 'sig' && /^[a-g]$/i.test(k) ? k.toUpperCase() : null),
   play,
   chip: (c) => (c.kind === 'sig' ? `${show(c.keySig)}` : c.keySig ? `${c.note[0]}${c.note[1] === 'n' ? '♮' : ''} in ${show(c.keySig)}` : show(nameOf(c.note))),
   chipName: (c) => (c.kind === 'sig' ? `${keyLabel(c.keySig)} key signature` : c.keySig ? `${c.note} in ${keyLabel(c.keySig)}` : show(nameOf(c.note))),

@@ -102,12 +102,8 @@ def play_round(ws, sec, p, tag):
 
 
 def go(ws, sec, page=None):
-    """To a section, by its tab, or through More for those without one; then to one of its pages."""
-    if sec in ('symbols', 'settings'):
-        js(ws, "document.querySelector('.tabbar [data-section=more]').click()"); time.sleep(0.15)
-        js(ws, f"document.querySelector('.more-list [data-go={sec}]').click()")
-    else:
-        js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()")
+    """To a section, by its tab; then to one of its pages."""
+    js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()")
     time.sleep(0.2)
     if page: js(ws, f"document.querySelector('.page-switch[data-section={sec}] [data-page={page}]').click()"); time.sleep(0.35)
 
@@ -154,22 +150,39 @@ def main():
                 js(ws, f"localStorage.clear(); localStorage.setItem('readmusic:v1', JSON.stringify({{settings: {{theme: '{theme}', sound: false}}}})); location.reload()")
                 for _ in range(50):
                     time.sleep(0.2)
-                    if js(ws, "!!document.querySelector('#page-notes-practise .staff-wrap svg')"): break
+                    if js(ws, "!!document.querySelector('#page-home-home .home-card')"): break
                 else:
                     raise SystemExit(f'{dev}: app did not load (is the server on 8766 running?)')
                 p = lambda name: os.path.join(out, f'{label}-{theme}-{dev}-{name}.png')
-                for sec in ['notes', 'rhythm', 'keys', 'intervals', 'symbols']:
+                shot(ws, p('0-home'))
+                for sec in ['notes', 'rhythm']:
                     go(ws, sec, 'practise')
                     play_round(ws, sec, lambda name: p(f'{sec}-{name}'), f'{theme} {dev} {sec}')
+                # Mixed rounds, by the app's own path: sets of different parts chosen (none met yet), then
+                # Learn more today. Notes: key signatures, notes in a key, 4ths and 5ths; Rhythm: dotted
+                # notes, articulation, tempo. Each card brings its own pad.
+                # 10 new a day, in Settings: new cards come in the deck's order, so 10 reach past the first set.
+                go(ws, 'settings'); js(ws, "document.querySelector('[data-setting=newPerDay] [data-value=\"10\"]')?.click()")
+                mixes = {'notes': ['keys-sig-sharps', 'keys-in-key', 'int-4-5'], 'rhythm': ['rhythm-dotted', 'sym-articulation', 'sym-tempo']}
+                for sec, ids in mixes.items():
+                    go(ws, sec, 'practise')
+                    js(ws, f"document.querySelector('#page-{sec}-practise .sets-btn').click()"); time.sleep(0.2)
+                    js(ws, f"document.querySelectorAll('#sets-list input').forEach(i => {{ if (i.checked !== {json.dumps(ids)}.includes(i.value)) i.click(); }})")
+                    js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.3)
+                    js(ws, f"document.querySelector('#page-{sec}-practise .more-new-btn:not([hidden])')?.click()"); time.sleep(0.3)
+                    kinds = js(ws, f"(() => {{ const pr = window.__readmusic.practiceFor('{sec}'); return [...new Set([pr.current, ...pr.queue].filter(Boolean).map(q => q.key.split(':')[0] + ':' + (pr.deck.byKey[q.key].kind || pr.deck.byKey[q.key].set)))]; }})()")
+                    print(f'{theme} {dev} {sec} mixed: cards from {kinds}')
+                    play_round(ws, sec, lambda name: p(f'{sec}-mixed-{name}'), f'{theme} {dev} {sec} mixed')
                 go(ws, 'read', 'practise')
                 read_round(ws, p, f'{theme} {dev}')
-                # Keys' signatures and notes in a key: on, then a round's first card shown.
-                go(ws, 'keys', 'practise')
-                js(ws, "document.querySelector('#page-keys-practise .sets-btn').click()"); time.sleep(0.2)
-                js(ws, "document.querySelectorAll('#sets-list input[value^=keys-]').forEach(i => { if (!i.checked && i.value !== 'keys-accidentals-bass') i.click(); })")
-                js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.2)
-                js(ws, "document.querySelector('#page-keys-practise .more-new-btn')?.click()"); time.sleep(0.4)
-                shot(ws, p('keys-5-more'))
+                go(ws, 'home'); time.sleep(0.2)
+                shot(ws, p('0-home-after'))
+                # Home's buttons go into the sections.
+                for sec, pg in [('notes', 'practise'), ('rhythm', 'progress'), ('read', 'practise')]:
+                    go(ws, 'home')
+                    js(ws, f"document.querySelector('#page-home-home [data-go=\"{sec}:{pg}\"]').click()"); time.sleep(0.2)
+                    ok = js(ws, f"!document.querySelector('#page-{sec}-{pg}').hidden && document.querySelector('.tabbar [aria-current=page]').dataset.section === '{sec}'")
+                    if not ok: print(f'{theme} {dev}: Home → {sec} {pg} did not land there')
                 js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
                 js(ws, "document.querySelector('#page-notes-practise .sets-btn').click()"); time.sleep(0.4)
                 shot(ws, p('4b-sets'))
@@ -192,10 +205,7 @@ def main():
                 js(ws, "document.querySelector('#sets-list input[value=bass-lines]').click()")
                 js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.3)
                 print(f'{theme} {dev}: after adding bass lines: {js(ws, "document.querySelector(\'#page-notes-practise .sets-summary\').textContent")!r}, {js(ws, "document.querySelector(\'#page-notes-practise .counts\').textContent")!r}')
-                go(ws, 'more'); shot(ws, p('5-more'))
-                lit = js(ws, "(document.querySelector('.tabbar [data-section=more]').click(), document.querySelector('.more-list [data-go=symbols]').click(), document.querySelector('.tabbar [aria-current=page]').dataset.section)")
-                if lit != 'more': print(f'{theme} {dev}: in Symbols, the {lit} tab is lit, not More')
-                pages = [(s, g) for s in ['notes', 'rhythm', 'keys', 'intervals', 'read', 'symbols'] for g in ('learn', 'progress')]
+                pages = [(s, g) for s in ['notes', 'rhythm', 'read'] for g in ('learn', 'progress')]
                 for sec, pg in pages + [('settings', 'settings')]:
                     go(ws, sec, pg if sec != 'settings' else None)
                     if pg == 'learn':

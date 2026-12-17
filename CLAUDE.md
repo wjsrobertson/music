@@ -13,13 +13,14 @@ Meant mostly for an iPhone (installed to the home screen, or in Safari) and Fire
 
 ## Layout
 
-- `index.html`: every page's markup and the dialogs. Sections are the tab bar (Notes, Rhythm, Keys,
-  Intervals, Read, More; More lists Symbols and Settings); a section's pages are the switch at the top
-  (Learn | Practise | Progress), as learnthai's. A page is `#page-<section>-<page>`.
+- `index.html`: every page's markup and the dialogs. Sections are the tab bar (Home, Notes, Rhythm, Read,
+  Settings); a section's pages are the switch at the top (Learn | Practise | Progress), as learnthai's.
+  A page is `#page-<section>-<page>`. Home (`js/home.js`) is a compact Progress of each section with
+  links in; the app opens there.
 - `js/app.js`: sections, pages, Settings, backups, updates. `js/practice.js`: the practice loop and
-  `js/progress.js`: Progress, both for any deck; `js/decks.js`: Notes' and Rhythm's decks (how cards
-  are drawn, asked, answered and heard) and the list of all decks. `js/keys.js`, `js/intervals.js`,
-  `js/symbols.js`: those sections' cards and decks. `js/read.js`: Read (sight-reading; no cards).
+  `js/progress.js`: Progress, both for any deck; `js/decks.js`: the decks (how cards are drawn, asked,
+  answered and heard). A section's deck combines parts: Notes is note names, `js/keys.js` and
+  `js/intervals.js`; Rhythm is lengths and `js/symbols.js`. `js/read.js`: Read (sight-reading; no cards).
 - `js/notes.js`: notes, clefs, sets, card keys. `js/staff.js`: Notes' staff as SVG. `js/score.js`:
   real notation (keys, accidentals, chords, beams, marks), for the newer sections. `js/rhythm.js`: note
   lengths, Rhythm's cards, rhythms on a one-line staff. `js/glyphs.js`: clefs, notes, rests, flags

@@ -32,8 +32,9 @@ The standards it leans on: the **Apple Human Interface Guidelines** (it's used m
   in the tab bar's shade, 53 tall, icons 24 over names at 14, the page shown in the accent; wider than
   600, a centred switch, 38 tall, icons 18 beside names at 16. A section with one page (Settings) has
   its title there, at the same height.
-- **The tab bar** is the sections, spread evenly (200 each at most), 56 tall. Six at most (65 each at
-  390): Notes, Rhythm, Keys, Intervals, Read, More. Another section goes in More, as Symbols does.
+- **The tab bar** is the sections, spread evenly (200 each at most), 56 tall: Home, Notes, Rhythm, Read,
+  Settings. New material joins a section as sets, not a new tab (2026-12-17, the user: "getting a bit
+  unwieldy").
 - Gutters 16; gaps between rows 12.
 - **Nothing jumps:** the line under the staff (`.prompt`) is one element for the question, the new
   note and the answer, and keeps two lines' height, so the letters never move as it changes.

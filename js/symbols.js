@@ -107,7 +107,8 @@ export const symbolsDeck = {
   rightText: (c) => `${c.short}: ${c.meaning.toLowerCase()}`,
   wrongText: (c) => `${c.short}: ${c.meaning.toLowerCase()}. Tap it to go on.`,
   pad: (mode, c) => ({ cls: 'choices', html: (c ? choices(c) : []).map((x, i) => `<button type="button" class="choice" data-answer="${x.id}"><span class="choice-n" aria-hidden="true">${i + 1}</span>${x.meaning}</button>`).join('') }),
-  keyAnswer: (k) => (/^[1-4]$/.test(k) ? document.querySelectorAll('#page-symbols-practise .pad [data-answer]')[Number(k) - 1]?.dataset.answer ?? null : null),
+  // 1 to 4: the choices in the order shown, which only the pad knows (practice.js resolves nth:).
+  keyAnswer: (k) => (/^[1-4]$/.test(k) ? `nth:${k}` : null),
   play,
   chip: (c) => c.short,
   chipName: (c) => `${c.short}: ${c.meaning}`,

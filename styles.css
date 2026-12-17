@@ -315,18 +315,30 @@ dialog::backdrop { background: var(--backdrop); }
 .set-staff .staff.rhythm { width: auto; max-width: 96px; max-height: 56px; }
 .set-staff .staff.score { width: 96px; max-height: 64px; }
 
-/* More: a list of the sections without a tab, and Settings. */
-.more-list { display: flex; flex-direction: column; gap: 8px; }
-.more-row {
-  display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; text-align: left;
-  min-height: 64px; padding: 10px 14px; border-radius: var(--radius);
-  border: 1px solid var(--border); background: var(--panel); color: var(--ink); cursor: pointer;
-}
-.more-row svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
-.more-row > span:nth-child(2) { display: flex; flex-direction: column; }
-.more-row .chev { color: var(--muted); font-size: 1.4rem; }
+/* Learn: a heading over each group of topics (Notes: the staff, keys, intervals; Rhythm: lengths, marks). */
+.learn-head { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 4px 8px; }
+.learn-head:first-child { margin-top: 4px; }
 
-/* Symbols' Learn: a mark, its name and its meaning, a row each. */
+/* Home (js/home.js): the week, then a card for each section. */
+.home-week { margin: 0 4px 12px; }
+.home-week p { margin: 0; }
+.home-card { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.home-head { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; }
+.home-head h2 { margin: 0; }
+.home-head svg { width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.meter { display: flex; height: 8px; border-radius: 4px; background: var(--control); overflow: hidden; }
+.meter-solid { background: var(--good); }
+.meter-learning { background: var(--hard); }
+.home-line { margin: 0; }
+.home-stats { display: grid; grid-template-columns: 1fr 84px; gap: 12px; align-items: end; }
+.spark { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; height: 30px; align-items: end; }
+.spark .bar-fill { border-radius: 2px 2px 0 0; }
+.solid-ink { color: var(--good); font-weight: 600; }
+.learning-ink { color: var(--hard); font-weight: 600; }
+.home-go .btn { flex: 1; }
+.home-go .btn { flex: 1; }
+
+/* Rhythm's Learn, its marks: each mark, its name and its meaning, a row each. */
 .learn-intro { margin: 0 0 12px; }
 .symbol-row {
   display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; width: calc(100% - 32px);

@@ -218,7 +218,8 @@ export class Practice {
   // A key on a keyboard (app.js passes it on while this page is shown).
   key(k) {
     const card = this.current && this.deck.byKey[this.current.key];
-    const a = this.deck.keyAnswer(k, card);
+    let a = this.deck.keyAnswer(k, card);
+    if (a?.startsWith('nth:')) a = this.root.querySelectorAll('.pad [data-answer]')[Number(a.slice(4)) - 1]?.dataset.answer;
     if (a) this.answer(a, this.root.querySelector(`.pad [data-answer="${a}"]`));
   }
 

@@ -11,7 +11,7 @@ import { playNote, playRhythm } from './audio.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
-export const notesDeck = {
+const pitchDeck = {
   id: 'notes',
   prefix: '',
   groups: Object.entries(CLEFS).map(([clef, c]) => ({ name: c.name, sets: SETS.filter((s) => s.clef === clef) })),
@@ -52,7 +52,7 @@ export const notesDeck = {
 const RHYTHM_KEYS = { 1: 1, 2: 2, 3: 3, 4: 4, q: 0.25, w: 0.5, e: 0.75, h: 1.5 };
 const rhythmCards = RHYTHM_SETS.flatMap((s) => s.cards);
 
-export const rhythmDeck = {
+const lengthsDeck = {
   id: 'rhythm',
   prefix: 'rhythm_',
   groups: [{ name: 'Note lengths in 4/4', sets: RHYTHM_SETS }],
@@ -79,5 +79,49 @@ import { keysDeck } from './keys.js';
 import { intervalsDeck } from './intervals.js';
 import { symbolsDeck } from './symbols.js';
 
-// Keys, Intervals and Symbols (2026-12-17) define their decks beside their cards.
-export const DECKS = { notes: notesDeck, rhythm: rhythmDeck, keys: keysDeck, intervals: intervalsDeck, symbols: symbolsDeck };
+// One section's deck from several (2026-12-17, the user: "getting a bit unwieldy already... perhaps we
+// can combine some", then "merge them"): Notes is note names, Keys and Intervals, all of them which
+// note it is; Rhythm is lengths and Symbols, how the notes are played. A card is drawn, asked, answered
+// and heard by the deck it came from, so a round can mix them, each with its own answers. Its day
+// counts are the first part's (Notes' n …, Rhythm's rhythm_n …): Keys', Intervals' and Symbols' own
+// prefixes (keys_, int_, sym_) were only used on the day they were built, and stay in the day log.
+function combine(id, parts) {
+  const owner = new Map();
+  for (const d of parts) for (const c of d.cards) owner.set(c.key, d);
+  const setOwner = new Map();
+  for (const d of parts) for (const s of d.sets) setOwner.set(s.id, d);
+  const of = (c) => owner.get(c.key);
+  const byCard = (name) => (c, ...a) => of(c)[name](c, ...a);
+  const cards = parts.flatMap((d) => d.cards);
+  return {
+    id,
+    prefix: parts[0].prefix,
+    groups: parts.flatMap((d) => d.groups),
+    sets: parts.flatMap((d) => d.sets),
+    cards,
+    byKey: Object.fromEntries(cards.map((c) => [c.key, c])),
+    answer: byCard('answer'),
+    isRight: (c, v) => (of(c).isRight ? of(c).isRight(c, v) : v === of(c).answer(c)),
+    ask: byCard('ask'),
+    show: byCard('show'),
+    question: parts[0].question,
+    questionFor: (c) => of(c).questionFor?.(c) ?? of(c).question,
+    introText: byCard('introText'),
+    rightText: byCard('rightText'),
+    wrongText: byCard('wrongText'),
+    // The pad before a round's first card is the first part's.
+    pad: (mode, c) => (c ? of(c) : parts[0]).pad(mode, c),
+    keyAnswer: (k, c) => (c ? of(c) : parts[0]).keyAnswer(k, c),
+    play: byCard('play'),
+    chip: byCard('chip'),
+    chipName: byCard('chipName'),
+    setDetail: (s) => setOwner.get(s.id).setDetail(s),
+    setPreview: (s) => setOwner.get(s.id).setPreview(s),
+  };
+}
+
+export const notesDeck = combine('notes', [pitchDeck, keysDeck, intervalsDeck]);
+export const rhythmDeck = combine('rhythm', [lengthsDeck, symbolsDeck]);
+export const DECKS = { notes: notesDeck, rhythm: rhythmDeck };
+// Every day-log prefix ever used, for days in a row (Progress, Home).
+export const ALL_PREFIXES = ['', 'rhythm_', 'keys_', 'int_', 'sym_', 'read_'];

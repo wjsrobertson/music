@@ -95,15 +95,15 @@ check('keys: signatures and what notes sound as', () => {
   assert.equal(sounding('Bb4', 'C'), 'Bb4');
   assert.equal(sounding('E5', 'Bb'), 'Eb5');
   for (const s of KEY_SETS) for (const c of s.cards) {
-    const a = DECKS.keys.answer(c);
+    const a = DECKS.notes.answer(c);
     assert.ok(c.kind === 'sig' ? KEY_NAMES.includes(a) : /^[A-G](#|b)?$/.test(a), `${c.key}: ${a}`);
   }
-  assert.equal(DECKS.keys.answer(DECKS.keys.byKey['keys:in-G-F5']), 'F#');
-  assert.equal(DECKS.keys.answer(DECKS.keys.byKey['keys:nat-G-Fn5']), 'F');
-  assert.ok(DECKS.keys.isRight(DECKS.keys.byKey['keys:in-G-F5'], 'pc:6'), 'F# is the 7th key, pitch class 6');
+  assert.equal(DECKS.notes.answer(DECKS.notes.byKey['keys:in-G-F5']), 'F#');
+  assert.equal(DECKS.notes.answer(DECKS.notes.byKey['keys:nat-G-Fn5']), 'F');
+  assert.ok(DECKS.notes.isRight(DECKS.notes.byKey['keys:in-G-F5'], 'pc:6'), 'F# is the 7th key, pitch class 6');
 });
 check('intervals: sizes count both notes, every answer on the pad', () => {
-  const c = (k) => DECKS.intervals.byKey[`intervals:${k}`];
+  const c = (k) => DECKS.notes.byKey[`intervals:${k}`];
   assert.equal(c('E4-G4')?.size ?? 3, 3);
   assert.equal(c('E4-F4').size, 2);
   assert.equal(c('D4-D5').size, 8);
@@ -115,8 +115,21 @@ check('symbols: every card draws, meanings unique within a set', () => {
   for (const s of SYMBOL_SETS) {
     assert.equal(new Set(s.cards.map((c) => c.meaning)).size, s.cards.length, s.id);
     assert.ok(s.cards.length >= 4, `${s.id}: four choices need four cards`);
-    for (const c of s.cards) assert.ok(DECKS.symbols.ask(c).startsWith('<svg'), c.key);
+    for (const c of s.cards) assert.ok(DECKS.rhythm.ask(c).startsWith('<svg'), c.key);
   }
+});
+check('merged sections: each part\'s cards answered by its own rules', () => {
+  // Notes is note names, Keys and Intervals; Rhythm is lengths and Symbols (2026-12-17).
+  assert.deepEqual(Object.keys(DECKS), ['notes', 'rhythm']);
+  const n = DECKS.notes, r = DECKS.rhythm;
+  assert.equal(n.answer(n.byKey['treble:E4']), 'E');
+  assert.equal(n.pad('letters', n.byKey['keys:sig-D']).cls, 'key-names');
+  assert.equal(n.pad('letters', n.byKey['intervals:E4-F4']).cls, 'intervals');
+  assert.equal(n.keyAnswer('5', n.byKey['intervals:E4-F4']), '5');
+  assert.equal(n.keyAnswer('5', n.byKey['treble:E4']), null);
+  assert.equal(r.keyAnswer('2', r.byKey['symbols:pp']), 'nth:2');
+  assert.ok(r.isRight(r.byKey['rhythm:quarter'] ?? r.cards[0], r.answer(r.byKey['rhythm:quarter'] ?? r.cards[0])));
+  for (const d of [n, r]) for (const set of d.sets) assert.ok(d.setPreview(set).startsWith('<svg') && d.setDetail(set), set.id);
 });
 check('every deck: cards draw, keys unique across decks, each set has a hint', () => {
   const all = new Set();

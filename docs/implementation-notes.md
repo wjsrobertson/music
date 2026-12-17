@@ -147,3 +147,35 @@ Symbols, and said "add it all pls".
   Symbols set has four distinct meanings, that every card of every deck draws and keys are unique
   across decks, and that Read's bars always add to 8 beats with notes on the staff.
   `tools/phone_shots.py` plays rounds in all five decks and a Read, and shoots every page.
+
+## 2026-12-17: three sections merged, and Home
+
+The user, the same day: "Are all the separate sections required? getting a bit unwieldy already. perhaps
+we can combine some", then, of the plan below: "yes go ahead, merge them. learnthai keeps progress on the
+home page (progress page) - perhaps we can do the same thing. compact versions of progress with links
+into the sections."
+
+- **Tabs:** Home · Notes · Rhythm · Read · Settings. More went with the sections it held.
+- **Notes** is note names, Keys and Intervals: all of them say which note it is. **Rhythm** is lengths and
+  Symbols: how the notes are played. Each part stays its own module (keys.js, intervals.js, symbols.js)
+  with its own deck; `combine()` in decks.js makes a section's deck of them, sending each card to the
+  part it came from (its drawing, pad, answers, keys, sound). So a round mixes them, each card with its
+  own answers. New cards come in deck order (note names, then sharps and flats, key signatures, notes in
+  a key, then intervals), so a learner meets them in that order unless they choose otherwise.
+- **Learn:** Keys' and Intervals' topics are on Notes' Learn under headings, Symbols' marks on Rhythm's;
+  one How practice works each.
+- **Progress** per section now lists only the sets chosen or started: with every part's sets, it was long.
+- **Home** (`js/home.js`), where the app opens: this week (days practised, answers; Read counts its notes)
+  and days in a row as a quiet line; then a card for each section: due and new, a bar of solid and
+  learning among the cards chosen, today's answers, this week as seven small bars, and Practise and
+  Progress buttons into the section. Read's: bars read this week, notes right and in time.
+- **Saved progress:** nothing moved. Card keys and set ids are as they were. Day counts are each
+  section's first part's (`n` …, `rhythm_n` …); `keys_`, `int_` and `sym_` fields from earlier today stay
+  in the day log and count for days in a row (`ALL_PREFIXES`). Settings unchanged; no migration.
+- **Keyboard:** in Notes, A–G name a plain note (on a key signature's pad, none), 2–8 an interval; in
+  Rhythm, 1–4 a length or a mark's choices in order (`nth:` keys, which the practice loop resolves from
+  its pad).
+- **Checked:** `tools/check.mjs` (merged decks answer each part by its own rules), and
+  `tools/phone_shots.py`: Home before and after, its buttons landing where they say, mixed rounds through
+  the set picker and Learn more today, every page; three themes, 664, 844 and desktop; no overflow, no
+  script errors.

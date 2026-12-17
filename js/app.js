@@ -14,6 +14,7 @@ import { scoreSvg } from './score.js';
 import { sounding } from './keys.js';
 import { Reader, renderReadProgress } from './read.js';
 import { SYMBOL_SETS, symbolsDeck } from './symbols.js';
+import { renderHome } from './home.js';
 import { APP_VERSION } from '../version.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -22,23 +23,19 @@ const $ = (sel) => document.querySelector(sel);
 // Sections are the tab bar; a section's pages are the switch at the top (2026-12-17, the user's call,
 // as learnthai's). Each section comes back to the page it was last on, kept in the store's `nav`
 // (this device's own: not backed up). A page's element is #page-<section>-<page>.
-// A section new to its subject opens on Learn the first time; Notes, on Practise. Symbols and Settings
-// have no tab: they're reached from More, whose tab stays lit for them (TAB_OF).
+// A section new to its subject opens on Learn the first time; Notes, on Practise. The app opens on
+// Home (2026-12-17, as learnthai's), whose cards go into the sections.
 const LPP = ['learn', 'practise', 'progress'];
 const SECTIONS = {
+  home: { pages: ['home'], first: 'home' },
   notes: { pages: LPP, first: 'practise' },
   rhythm: { pages: LPP, first: 'learn' },
-  keys: { pages: LPP, first: 'learn' },
-  intervals: { pages: LPP, first: 'learn' },
   read: { pages: LPP, first: 'learn' },
-  symbols: { pages: LPP, first: 'learn' },
-  more: { pages: ['more'], first: 'more' },
   settings: { pages: ['settings'], first: 'settings' },
 };
-const TAB_OF = { symbols: 'more', settings: 'more' };
 let reader = null;
 const practices = {};
-let shown = { section: 'notes', page: 'practise' };
+let shown = { section: 'home', page: 'home' };
 
 function showSection(sec) {
   const p = loadStore().nav?.pages?.[sec];
@@ -51,7 +48,7 @@ function showPage(sec, p) {
   document.querySelectorAll('.section-bar > [data-section]').forEach((el) => { el.hidden = el.dataset.section !== sec; });
   document.querySelectorAll(`.page-switch[data-section="${sec}"] [data-page]`).forEach((b) => b.setAttribute('aria-checked', b.dataset.page === p));
   document.querySelectorAll('.tabbar [data-section]').forEach((b) => {
-    if (b.dataset.section === (TAB_OF[sec] || sec)) b.setAttribute('aria-current', 'page');
+    if (b.dataset.section === sec) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
   const s = loadStore();
@@ -63,6 +60,7 @@ function showPage(sec, p) {
   }
   if (p === 'practise') (sec === 'read' ? readerNow() : practiceFor(sec)).resume();
   if (p === 'settings') renderSettings();
+  if (p === 'home') renderHome($('#page-home-home .home'), (k) => practiceFor(k).counts());
   window.scrollTo(0, 0);
 }
 
@@ -73,9 +71,10 @@ let readChanged = false;
 $('#read-dialog').addEventListener('click', (e) => { if (e.target.closest('.seg button')) readChanged = true; });
 $('#read-dialog').addEventListener('close', () => { if (readChanged) readerNow().fresh(); readChanged = false; });
 
-$('.more-list').addEventListener('click', (e) => {
+// Home's buttons: data-go="notes:practise".
+$('#page-home-home').addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
-  if (b) showSection(b.dataset.go);
+  if (b) { const [sec, page] = b.dataset.go.split(':'); showPage(sec, page); }
 });
 
 function practiceFor(sec) {
@@ -310,8 +309,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 $('#update-btn').addEventListener('click', () => location.reload());
 
 // tools/phone_shots.py plays rounds through this (?test): it needs to know the right answers.
-if (new URLSearchParams(location.search).has('test')) window.__readmusic = { practices, practiceFor, DECKS, readerNow };
+if (new URLSearchParams(location.search).has('test')) window.__readmusic = { practices, practiceFor, DECKS, readerNow, showPage };
 
 applyTheme();
-const last = loadStore().nav?.section;
-showSection(last in SECTIONS ? last : 'notes');
+// Opens on Home, as learnthai's; each section still comes back to the page it was last on.
+showSection('home');
