@@ -4,6 +4,7 @@
 // A change to the store's shape gets a migration below that runs once per browser, and a matching
 // backup upgrader (CLAUDE.md, "Saved progress and backups").
 import { DEFAULT_SETS } from './notes.js';
+import { RHYTHM_DEFAULT_SETS, RHYTHM_SETS } from './rhythm.js';
 import { moveKeys } from './backup.js';
 
 const KEY = 'readmusic:v1';
@@ -17,7 +18,12 @@ export const SETTING_DEFAULTS = {
 };
 
 // Run once each, in order, by id. Never edit or remove a released one.
-const MIGRATIONS = [];
+const MIGRATIONS = [
+  // Rhythm (2026-12-17): its first set chosen, for a browser that had chosen Notes' sets before it came.
+  { id: '2026-12-17-rhythm-sets', run(s) {
+    if (!RHYTHM_SETS.some((x) => s.sets.includes(x.id))) s.sets.push(...RHYTHM_DEFAULT_SETS);
+  } },
+];
 
 let cache = null;
 
@@ -32,6 +38,7 @@ export function loadStore() {
   s.held ||= {};
   s.migrations ||= [];
   for (const m of MIGRATIONS) if (!s.migrations.includes(m.id)) { m.run(s); s.migrations.push(m.id); }
+  s.nav ||= {};  // the section and page last shown, per section: this device's own, not backed up
   s.items = moveKeys(s.items);  // card keys moved since this browser last ran (notes.js KEY_MOVES)
   cache = s;
   return s;

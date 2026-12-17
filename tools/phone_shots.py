@@ -73,6 +73,32 @@ def shot(ws, path):
     open(path, 'wb').write(base64.b64decode(data))
 
 
+def play_round(ws, sec, p, tag):
+    """A whole round on a section's Practise page: a new card's own answer; each test card wrong the
+    first time it's seen (another answer from the pad), then right."""
+    cur = f"(() => {{ const r = window.__readmusic, pr = r.practiceFor('{sec}'), c = pr.current; return c ? [pr.deck.answer(pr.deck.byKey[c.key]), !!c.intro, pr.awaiting, c.key, pr.locked] : null; }})()"
+    answers = js(ws, f"[...document.querySelectorAll('#page-{sec}-practise .pad [data-answer]')].map(b => b.dataset.answer)")
+    missed, steps = set(), 0
+    shot(ws, p('1-new'))
+    while (c := js(ws, cur)) and steps < 80:
+        right, intro, awaiting, key, locked = c
+        if locked:
+            time.sleep(0.1); continue
+        steps += 1
+        if not intro and not awaiting and key not in missed:
+            missed.add(key)
+            wrong = next(a for a in answers if a != right)
+            js(ws, f"document.querySelector('#page-{sec}-practise .pad [data-answer=\"{wrong}\"]').click()"); time.sleep(0.15)
+            if len(missed) == 1: shot(ws, p('3-wrong'))
+            continue
+        js(ws, f"document.querySelector('#page-{sec}-practise .pad [data-answer=\"{right}\"]').click()")
+        time.sleep(0.12)
+        if not intro and not awaiting and not os.path.exists(p('2-right')): shot(ws, p('2-right'))
+    time.sleep(0.3)
+    print(f'{tag}: round of {steps} taps, {len(missed)} missed once')
+    shot(ws, p('4-done'))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     out, label = args[0], (args[1] if len(args) > 1 else 'shot')
@@ -99,36 +125,16 @@ def main():
                 js(ws, f"localStorage.clear(); localStorage.setItem('readmusic:v1', JSON.stringify({{settings: {{theme: '{theme}', sound: false}}}})); location.reload()")
                 for _ in range(50):
                     time.sleep(0.2)
-                    if js(ws, "!!document.querySelector('#staff-wrap svg')"): break
+                    if js(ws, "!!document.querySelector('#page-notes-practise .staff-wrap svg')"): break
                 else:
                     raise SystemExit(f'{dev}: app did not load (is the server on 8766 running?)')
                 p = lambda name: os.path.join(out, f'{label}-{theme}-{dev}-{name}.png')
-                shot(ws, p('1-new-note'))
-                # The new note's own letter moves on; then the first test card.
-                # Play a whole round: a new note's own letter; each test card wrong the first time it's seen
-                # (the right letter's neighbour), then right.
-                cur = "(() => { const r = window.__readmusic; const c = r.state.current; return c ? [r.CARD_BY_KEY[c.key].note[0], !!c.intro, r.state.awaiting, c.key] : null; })()"
-                missed, steps = set(), 0
-                while (c := js(ws, cur)) and steps < 80:
-                    steps += 1
-                    letter, intro, awaiting, key = c
-                    if not intro and not awaiting and key not in missed:
-                        missed.add(key)
-                        wrong = 'CDEFGABC'['CDEFGAB'.index(letter) + 1]
-                        js(ws, f"document.querySelector('#pad [data-letter={wrong}]').click()"); time.sleep(0.15)
-                        if len(missed) == 1: shot(ws, p('3-wrong'))
-                        continue
-                    js(ws, f"document.querySelector('#pad [data-letter={letter}]').click()")
-                    time.sleep(0.12)
-                    if steps == 2: shot(ws, p('2-after-intro'))
-                    if not intro and not awaiting and len(missed) > 1 and not os.path.exists(p('3b-right')): shot(ws, p('3b-right'))
-                    for _ in range(40):
-                        time.sleep(0.1)
-                        if not js(ws, "window.__readmusic.state.locked"): break
-                time.sleep(0.3)
-                print(f'{theme} {dev}: round of {steps} taps, {len(missed)} cards missed once')
-                shot(ws, p('4-done'))
-                js(ws, "document.querySelector('#sets-btn').click()"); time.sleep(0.4)
+                for sec in ['notes', 'rhythm']:
+                    js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()"); time.sleep(0.2)
+                    js(ws, f"document.querySelector('.page-switch[data-section={sec}] [data-page=practise]').click()"); time.sleep(0.4)
+                    play_round(ws, sec, lambda name: p(f'{sec}-{name}'), f'{theme} {dev} {sec}')
+                js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
+                js(ws, "document.querySelector('#page-notes-practise .sets-btn').click()"); time.sleep(0.4)
                 shot(ws, p('4b-sets'))
                 js(ws, "document.querySelector('#sets-dialog').close()")
                 # Every way out of the sets dialog lands back on Practise, the dialog shut (CLAUDE.md).
@@ -137,32 +143,39 @@ def main():
                         'backdrop': "(() => { const d = document.querySelector('#sets-dialog'); d.dispatchEvent(new MouseEvent('click', {bubbles: true})); })()",
                         'escape': None}
                 for way, expr in ways.items():
-                    js(ws, "document.querySelector('#sets-btn').click()"); time.sleep(0.2)
+                    js(ws, "document.querySelector('#page-notes-practise .sets-btn').click()"); time.sleep(0.2)
                     if expr: js(ws, expr)
                     else:
                         for t in ('keyDown', 'keyUp'): ws.call('Input.dispatchKeyEvent', type=t, key='Escape', code='Escape', windowsVirtualKeyCode=27)
                     time.sleep(0.2)
-                    ok = js(ws, "!document.querySelector('#sets-dialog').open && !document.querySelector('#page-practise').hidden")
+                    ok = js(ws, "!document.querySelector('#sets-dialog').open && !document.querySelector('#page-notes-practise').hidden")
                     if not ok: print(f'{theme} {dev}: sets dialog: {way} did not close it')
                 # Choosing a set changes the round: bass lines on, then the summary says so.
-                js(ws, "document.querySelector('#sets-btn').click()"); time.sleep(0.2)
+                js(ws, "document.querySelector('#page-notes-practise .sets-btn').click()"); time.sleep(0.2)
                 js(ws, "document.querySelector('#sets-list input[value=bass-lines]').click()")
                 js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.3)
-                print(f'{theme} {dev}: after adding bass lines: {js(ws, "document.querySelector(\'#sets-summary\').textContent")!r}, {js(ws, "document.querySelector(\'#counts\').textContent")!r}')
-                for pg in ['learn', 'progress', 'settings']:
-                    sel = '.tabbar [data-section=settings]' if pg == 'settings' else f'.page-switch [data-page={pg}]'
-                    js(ws, f"document.querySelector('{sel}').click()"); time.sleep(0.3)
-                    if pg == 'learn': js(ws, "document.querySelectorAll('details').forEach((d, i) => d.open = i < 2)")
-                    time.sleep(0.2)
-                    shot(ws, p(f'5-{pg}'))
+                print(f'{theme} {dev}: after adding bass lines: {js(ws, "document.querySelector(\'#page-notes-practise .sets-summary\').textContent")!r}, {js(ws, "document.querySelector(\'#page-notes-practise .counts\').textContent")!r}')
+                for sec, pg in [('notes', 'learn'), ('notes', 'progress'), ('rhythm', 'learn'), ('rhythm', 'progress'), ('settings', 'settings')]:
+                    js(ws, f"document.querySelector('.tabbar [data-section={sec}]').click()"); time.sleep(0.2)
+                    if sec != 'settings': js(ws, f"document.querySelector('.page-switch[data-section={sec}] [data-page={pg}]').click()"); time.sleep(0.3)
+                    if pg == 'learn':
+                        js(ws, f"document.querySelectorAll('#page-{sec}-learn details').forEach(d => d.open = true)")
+                        time.sleep(0.2)
+                        shot(ws, p(f'5-{sec}-{pg}'))
+                        # The beams section, scrolled to.
+                        if sec == 'rhythm':
+                            js(ws, "document.querySelector('#learn-beams').scrollIntoView()"); time.sleep(0.2)
+                            shot(ws, p(f'5-{sec}-beams'))
+                    else:
+                        shot(ws, p(f'5-{sec}-{pg}'))
                 # Piano: chosen in Settings, then a new round of more notes.
                 js(ws, "document.querySelector('[data-setting=answer] [data-value=piano]').click()")
                 # Back to Notes: it comes back to Progress, the page it was last on; then Practise.
                 js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
-                back = js(ws, "document.querySelector('.page-switch [aria-checked=true]').dataset.page")
+                back = js(ws, "document.querySelector('.page-switch[data-section=notes] [aria-checked=true]').dataset.page")
                 if back != 'progress': print(f'{theme} {dev}: Notes came back to {back}, not progress')
-                js(ws, "document.querySelector('.page-switch [data-page=practise]').click()"); time.sleep(0.2)
-                js(ws, "document.querySelector('#more-new-btn').click()"); time.sleep(0.5)
+                js(ws, "document.querySelector('.page-switch[data-section=notes] [data-page=practise]').click()"); time.sleep(0.2)
+                js(ws, "document.querySelector('#page-notes-practise .more-new-btn').click()"); time.sleep(0.5)
                 shot(ws, p('6-piano'))
                 wide = js(ws, """(() => { const W = innerWidth; return [...document.querySelectorAll('body *')]
                     .filter(e => e.offsetParent && e.getBoundingClientRect().right > W + 1)

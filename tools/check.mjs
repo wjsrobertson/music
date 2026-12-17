@@ -16,6 +16,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { SETS, ALL_CARDS, CARD_BY_KEY, posOn, stepOf, describePos, midiOf, KEY_MOVES } from '../js/notes.js';
+import { RHYTHM_SETS, ANSWERS, parseRhythm, beatsOf } from '../js/rhythm.js';
 import { schedule, DAY, MINUTE, intervalOf, DEFAULTS } from '../js/srs.js';
 import { exportBackup, loadBackup, SECTIONS } from '../js/backup.js';
 
@@ -52,6 +53,29 @@ check('notes: every set on its clef, lines on lines and spaces on spaces', () =>
 });
 check('notes: KEY_MOVES lead to cards that exist (or null)', () => {
   for (const [from, to] of Object.entries(KEY_MOVES)) assert.ok(to === null || CARD_BY_KEY[to] || to in KEY_MOVES, `${from} → ${to}`);
+});
+
+// ---- rhythm
+check('rhythm: lengths, dots, ties and beams add up', () => {
+  assert.equal(beatsOf('w'), 4);
+  assert.equal(beatsOf('q.'), 1.5);
+  assert.equal(beatsOf('[8. 16]'), 1);
+  assert.equal(beatsOf('h~ q'), 3);
+  assert.equal(beatsOf('4/4 q q q q | h h'), 8);
+  const { events, ts } = parseRhythm('4/4 [8 16 16] rq');
+  assert.equal(ts, '4/4');
+  assert.deepEqual(events.map((e) => e.beam), [1, 1, 1, 0]);
+  assert.ok(events[3].rest);
+  assert.throws(() => parseRhythm('x'));
+});
+check('rhythm: every card\'s answer is on the pad, keys unique and apart from Notes\'', () => {
+  const keys = new Set();
+  for (const s of RHYTHM_SETS) for (const c of s.cards) {
+    assert.ok(ANSWERS.includes(c.beats), `${c.key}: ${c.beats} beats isn't an answer`);
+    assert.ok(c.key.startsWith('rhythm:') && !keys.has(c.key), c.key);
+    keys.add(c.key);
+  }
+  assert.ok(![...keys].some((k) => CARD_BY_KEY[k]));
 });
 
 // ---- srs

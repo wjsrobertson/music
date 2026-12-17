@@ -13,10 +13,15 @@ Meant mostly for an iPhone (installed to the home screen, or in Safari) and Fire
 
 ## Layout
 
-- `index.html`: every page's markup and the dialogs. Sections are the tab bar (Notes, Settings); a
-  section's pages are the switch at the top (Notes: Learn | Practise | Progress), as learnthai's.
-- `js/app.js`: the pages and the practice loop. `js/notes.js`: notes, clefs, sets, card keys.
-  `js/staff.js`: the staff as SVG. `js/glyphs.js`: clef outlines (made by `tools/extract_glyphs.py`).
+- `index.html`: every page's markup and the dialogs. Sections are the tab bar (Notes, Rhythm,
+  Settings); a section's pages are the switch at the top (Learn | Practise | Progress), as learnthai's.
+  A page is `#page-<section>-<page>`.
+- `js/app.js`: sections, pages, Settings, backups, updates. `js/practice.js`: the practice loop and
+  `js/progress.js`: Progress, both for any deck; `js/decks.js`: each section's deck (how its cards are
+  drawn, asked, answered and heard).
+- `js/notes.js`: notes, clefs, sets, card keys. `js/staff.js`: the staff as SVG. `js/rhythm.js`: note
+  lengths, Rhythm's cards, rhythms on a one-line staff. `js/glyphs.js`: clefs, notes, rests, flags
+  (written by `tools/extract_glyphs.py`; don't edit by hand).
   `js/srs.js`: FSRS. `js/store.js`: localStorage. `js/backup.js`: export, load and merge.
   `js/audio.js`: notes played with Web Audio (no recordings).
 - `styles.css`: one file, with the theme tokens on `:root`.
@@ -45,7 +50,7 @@ backwards compatible for any changes we make". The design is in `js/backup.js`'s
 - **Backward:** a backup from any version loads into every later one, losing nothing it has a place for.
 - **Forward:** a newer version's file loads into an older one; what it doesn't understand is kept
   (`store.held`) and exported again, never dropped.
-- **Card keys** are `clef:note` (`treble:E4`), from musical facts, so they shouldn't change. If one
+- **Card keys** are `clef:note` (`treble:E4`) and `rhythm:<id>` (`rhythm:dotted-half`), from musical facts, so they shouldn't change. If one
   ever does, or a card is removed, add it to `KEY_MOVES` in `js/notes.js` (new key, or `null`).
 - **The store's shape:** a change gets a migration in `js/store.js` (`MIGRATIONS`, run once per
   browser). A change to a backup section bumps its `v` in `SECTIONS`, adds an `UPGRADERS` step, and

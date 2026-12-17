@@ -82,7 +82,7 @@ h2 { font-size: 1.05rem; }
 .section-title { height: 53px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
 /* A wider screen: the switch as a centred row of icon-and-name buttons, as learnthai's desktop. */
 @media (min-width: 601px) {
-  .section-bar { background: none; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding-top: 12px; }
+  .section-bar { border-bottom: 0; padding: 10px 0; }  /* the bar's shade and blur kept, so the page scrolls out of sight under it */
   .page-switch {
     width: max-content; padding: 3px; gap: 2px;
     border: 1px solid var(--control-border); border-radius: 12px; background: var(--panel);
@@ -138,11 +138,19 @@ main {
 .staff-wrap { display: flex; justify-content: center; }
 .staff { width: 100%; max-width: 420px; height: auto; color: var(--staff-ink); overflow: visible; }
 .staff .staff-line, .staff .ledger { stroke: currentColor; stroke-width: 1.1; }
-.staff .clef, .staff .notehead { fill: currentColor; }
+.staff path { fill: currentColor; }  /* clefs, noteheads, notes, rests, ties: all in the staff's colour */
 .staff .note.good { color: var(--good); }
 .staff .note.again { color: var(--again); }
 .staff .note.intro { color: var(--accent); }
 .staff .note-label { fill: currentColor; font-size: 11px; font-weight: 700; }
+/* Rhythms (js/rhythm.js): drawn at one size, 1.6 px to a unit (a staff space is 16 px), so Learn's
+   examples all match and the widest (a bar of eighths) fits a phone unshrunk; 3 px in a Practise card. */
+.staff.rhythm { width: calc(var(--w) * 1.6px); max-width: 100%; display: block; margin: 0 auto; }
+.practise-card .staff.rhythm { width: calc(var(--w) * 3px); }
+.staff .stem, .staff .barline { stroke: currentColor; stroke-width: 1.1; }
+.staff .beam, .staff .tie { fill: currentColor; }
+.staff .ts { fill: currentColor; font: 700 17px Georgia, "Times New Roman", serif; }
+.staff .rhythm-label { fill: var(--muted); font-size: 9px; font-weight: 600; }
 .prompt { text-align: center; margin: 4px 0 0; min-height: 2.9em; }
 .prompt.good, .prompt.hard, .prompt.again { font-weight: 600; }
 .prompt.good { color: var(--good); }
@@ -151,6 +159,7 @@ main {
 #card { padding: 8px 16px 12px; }
 
 .pad.letters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.pad.beats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pad .letter {
   min-height: 56px; border-radius: 12px;
   border: 1px solid var(--control-border); background: var(--control); color: var(--ink);
@@ -185,10 +194,15 @@ main {
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 /* Learn */
-.learn { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
+.learn { scroll-margin-top: 80px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
 .learn summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-weight: 600; list-style-position: inside; }
 .learn > :not(summary) { margin: 0 16px 12px; }
-.learn-staff { cursor: pointer; }
+.learn-staff, .learn-rhythm { cursor: pointer; }
+.learn-rhythm { padding: 4px 0; }
+.values { border-collapse: collapse; width: calc(100% - 32px); font-size: .9rem; }
+.values th { text-align: left; color: var(--muted); font-weight: 600; font-size: .8rem; }
+.values th, .values td { padding: 6px 6px 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.values td:last-child, .values th:last-child { text-align: right; padding-right: 0; }
 .learn-staff .staff { max-width: 360px; display: block; margin: 0 auto; }
 
 /* Progress */
@@ -208,6 +222,8 @@ main {
   font-weight: 600; cursor: pointer; line-height: 1.1;
 }
 .note-chip small { font-weight: 400; font-size: .7rem; }
+.chip-face { display: flex; align-items: center; justify-content: center; }
+.chip-face .staff.rhythm { width: calc(var(--w) * 1.1px); max-width: 120px; height: auto; color: currentColor; }
 .note-chip.learning { color: var(--hard); border-color: var(--hard); }
 .note-chip.solid { color: var(--good); border-color: var(--good); background: var(--good-soft); }
 .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px 0 8px; vertical-align: -1px; }
@@ -263,6 +279,7 @@ dialog::backdrop { background: var(--backdrop); }
 .set-text { display: flex; flex-direction: column; }
 .set-name { font-weight: 600; }
 .set-staff .staff { width: 96px; color: var(--muted); }
+.set-staff .staff.rhythm { width: auto; max-width: 96px; max-height: 56px; }
 
 .update-bar {
   position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + var(--foot) + 12px); z-index: 20;

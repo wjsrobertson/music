@@ -69,3 +69,37 @@ submenu at the top, like learnthai".
 - **Each section comes back to the page it was last on** (learnthai's rule), kept in the store's
   `nav`, which is this device's own and isn't in backups. The app opens on the last section.
 - `tools/phone_shots.py` checks that Notes comes back to Progress after Settings.
+
+## 2026-12-17: Rhythm, a section for note lengths (and why notes are joined)
+
+The user's request: "we need to add note length to this somewhere, whether a new section or existing.
+Also, why are some notes joined together - cover that too pls".
+
+- **A section of its own**, Rhythm, beside Notes: a note's length is a different skill from its name,
+  and the tab bar had room. Learn | Practise | Progress, as Notes. It opens on Learn the first time
+  (Notes opens on Practise): lengths need explaining before they're asked.
+- **Learn** (index.html, `#page-rhythm-learn`): beats and the time signature; the five lengths with
+  their American and British names (a table); rests; dots; **why some notes are joined: beams**
+  (the same bar flagged and beamed, five one-beat groups with their counts, beaming in fours but not
+  across the middle of a 4/4 bar, songbooks' flags per syllable); and **ties and slurs**, the other
+  lines that join notes. Every example can be heard (tap it).
+- **Practise:** a note, rest or group; the answer is how many beats it lasts in 4/4, from
+  ¼ ½ ¾ 1 1½ 2 3 4 (two rows of four). Sets: Notes (on at first), Rests, Dotted notes, Beamed groups,
+  Tied notes. Beamed groups are mostly one beat on purpose: that a beamed group is a beat is the lesson.
+  Keys: 1 to 4, and q w e h for ¼ ½ ¾ 1½.
+- **Drawing** (`js/rhythm.js`): rhythms are short strings (`[8. 16]`, `h~ q`, `4/4 … |`), the same in
+  cards and Learn, drawn on a one-line staff, so pitch is out of the question. Notes, rests, flags and
+  the dot are Noto Music's glyphs (`tools/extract_glyphs.py` now writes `js/glyphs.js` itself, all 14);
+  stems, beams, beam stubs, ties, barlines and time signatures are drawn. Rhythms are drawn at one
+  scale (2.6 px a unit), shrunk only to fit.
+- **Sound** (`js/audio.js`): `playRhythm` holds each note for its length and cuts it at the end, over a
+  quiet tick on each beat (80 bpm), so the length is what's heard; tied notes sound once.
+- **One practice loop for both:** `js/app.js` was split. `js/practice.js` is the loop and
+  `js/progress.js` the Progress page, for any deck; `js/decks.js` says how each section's cards are
+  drawn, asked, answered and heard. Page ids are now `#page-<section>-<page>`.
+- **Saved progress:** Rhythm's cards are `rhythm:<id>` in the same `items`; their sets are in the same
+  `sets` list (ids are unique across sections); each section's day counts are apart in the day log
+  (`rhythm_n` …, Notes' unchanged), so new notes don't use up Rhythm's new cards. No backup section
+  changed shape, so no new version or golden file. A migration (`2026-12-17-rhythm-sets`) turns on
+  Rhythm's first set in a browser from before. Settings' "New notes a day" is now "New cards a day,
+  in each section". Days in a row count practice in any section.

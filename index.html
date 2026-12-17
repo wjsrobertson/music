@@ -30,39 +30,21 @@
       <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
       <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
     </div>
+    <div class="page-switch" hidden data-section="rhythm" role="radiogroup" aria-label="Rhythm page">
+      <button type="button" role="radio" data-page="learn" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
+      <button type="button" role="radio" data-page="practise" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
+      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
+    </div>
     <h1 class="section-title" data-section="settings" hidden>Settings</h1>
   </header>
 
   <main>
-    <!-- Practise: a note on a staff, named with the letters or a piano. -->
-    <section id="page-practise" class="page" aria-label="Practise">
-      <div class="practise-head">
-        <button id="sets-btn" class="chip" type="button" aria-haspopup="dialog">
-          <span id="sets-summary">Treble lines</span><span aria-hidden="true"> ▾</span>
-        </button>
-        <span id="counts" class="muted"></span>
-      </div>
-
-      <div id="card" class="card">
-        <div id="staff-wrap" class="staff-wrap"></div>
-        <p id="prompt" class="prompt" aria-live="polite"></p>
-      </div>
-
-      <div id="pad" class="pad"></div>
-
-      <div id="done" class="card done" hidden>
-        <h2 id="done-title">Round done</h2>
-        <p id="done-text" class="muted"></p>
-        <div class="row">
-          <button id="again-btn" class="btn primary" type="button">Another round</button>
-          <button id="more-new-btn" class="btn" type="button">Learn more notes today</button>
-          <button id="extra-btn" class="btn" type="button">Practise anyway</button>
-        </div>
-      </div>
-    </section>
+    <!-- Notes (2026-12-17): naming a note on a staff. Practise and Progress are filled by
+         js/practice.js and js/progress.js, the same for every section. -->
+    <section id="page-notes-practise" class="page" aria-label="Notes: practise"></section>
 
     <!-- Learn: what the staff and clefs mean. Sections start closed (as learnthai's Learn pages). -->
-    <section id="page-learn" class="page" aria-label="Learn" hidden>
+    <section id="page-notes-learn" class="page" aria-label="Notes: learn" hidden>
       <details class="learn">
         <summary>The staff</summary>
         <p>Music is written on a <b>staff</b> of five lines. Each line and each space between lines is
@@ -122,11 +104,99 @@
       </details>
     </section>
 
-    <section id="page-progress" class="page" aria-label="Progress" hidden>
-      <div id="progress"></div>
-    </section>
+    <section id="page-notes-progress" class="page" aria-label="Notes: progress" hidden><div class="progress"></div></section>
 
-    <section id="page-settings" class="page" aria-label="Settings" hidden>
+    <!-- Rhythm (2026-12-17, the user's request: "we need to add note length to this somewhere … Also, why
+         are some notes joined together - cover that too"). Learn: lengths, rests, dots, beams (why notes
+         are joined), ties and slurs. The examples are rhythm.js's notation; tap one to hear it. -->
+    <section id="page-rhythm-learn" class="page" aria-label="Rhythm: learn" hidden>
+      <details class="learn">
+        <summary>Beats and the time signature</summary>
+        <p>Music has a steady pulse, the <b>beat</b>: what you'd tap your foot to. A note's shape says
+          how many beats it lasts.</p>
+        <p>The <b>time signature</b> at the start, like <b>4/4</b>, says how the beats are grouped. The
+          top number is how many beats are in each <b>bar</b> (the space between two barlines). The bottom
+          number says which note gets one beat: 4 means a quarter note.</p>
+        <div class="learn-rhythm" data-rhythm="4/4 q q q q | h h | w" data-labels="1|2|3|4|1|3|1" data-title="Four quarters, two halves, a whole note"></div>
+        <p>4/4 is the most common, so much so that it's called <b>common time</b>. Every length on these
+          pages, and in Practise, is counted in 4/4. The numbers under the notes are the beats each one
+          starts on.</p>
+      </details>
+      <details class="learn">
+        <summary>Note lengths</summary>
+        <div class="learn-rhythm" data-rhythm="w h q 8 16" data-labels="4|2|1|½|¼" data-title="Whole, half, quarter, eighth and sixteenth notes"></div>
+        <p>Each note is half as long as the one before. The numbers are beats in 4/4.</p>
+        <table class="values">
+          <tr><th>American</th><th>British</th><th>Looks like</th><th>Beats</th></tr>
+          <tr><td>Whole note</td><td>Semibreve</td><td>an open head, no stem</td><td>4</td></tr>
+          <tr><td>Half note</td><td>Minim</td><td>an open head with a stem</td><td>2</td></tr>
+          <tr><td>Quarter note</td><td>Crotchet</td><td>a filled head with a stem</td><td>1</td></tr>
+          <tr><td>Eighth note</td><td>Quaver</td><td>… and one flag</td><td>½</td></tr>
+          <tr><td>Sixteenth note</td><td>Semiquaver</td><td>… and two flags</td><td>¼</td></tr>
+        </table>
+        <p>Each flag halves the length again. The American names say what part of a 4/4 bar the note
+          fills; the British ones are older, and used in the UK and much of the Commonwealth.</p>
+      </details>
+      <details class="learn">
+        <summary>Rests</summary>
+        <p>A <b>rest</b> is a silence, as long as the note of the same name.</p>
+        <div class="learn-rhythm" data-rhythm="rw rh rq r8 r16" data-labels="4|2|1|½|¼" data-title="Whole, half, quarter, eighth and sixteenth rests"></div>
+        <p>The whole rest and the half rest look alike: the whole rest <b>hangs</b> below its line, and
+          the half rest <b>sits</b> on it, like a hat. A whole rest also means a whole bar of silence,
+          however many beats the bar has.</p>
+      </details>
+      <details class="learn">
+        <summary>Dots</summary>
+        <p>A <b>dot</b> after a note adds half its length again.</p>
+        <div class="learn-rhythm" data-rhythm="h. q. 8." data-labels="3|1½|¾" data-title="Dotted half, dotted quarter and dotted eighth notes"></div>
+        <p>A dotted half is 2 + 1 = 3 beats; a dotted quarter, 1 + ½ = 1½. A dotted quarter is often
+          followed by an eighth, which finishes the beat it started:</p>
+        <div class="learn-rhythm" data-rhythm="4/4 q. 8 h" data-labels="1|&|3" data-title="A dotted quarter, an eighth and a half note"></div>
+      </details>
+      <details class="learn" id="learn-beams">
+        <summary>Why some notes are joined: beams</summary>
+        <p>On its own, an eighth or sixteenth note has a flag. When several fall in the same beat, their
+          flags are swapped for <b>beams</b>: thick lines joining their stems. One beam for eighths,
+          two for sixteenths, the same as the number of flags.</p>
+        <p><b>Beams don't change how long the notes are; they show where the beats are.</b> Here is the
+          same bar twice, first with flags, then beamed in beats:</p>
+        <div class="learn-rhythm" data-rhythm="4/4 8 8 8 8 8 8 8 8" data-labels="1|&|2|&|3|&|4|&" data-title="Eight eighth notes, each with a flag"></div>
+        <div class="learn-rhythm" data-rhythm="4/4 [8 8] [8 8] [8 8] [8 8]" data-labels="1|&|2|&|3|&|4|&" data-title="Eight eighth notes, beamed in pairs"></div>
+        <p>With beams, the four beats can be seen at a glance. So read a beamed group as one thing, not
+          note by note: most groups are <b>one beat</b>. Here are five of them, each one beat, with
+          how they're counted:</p>
+        <div class="learn-rhythm" data-rhythm="[8 8] [16 16 16 16] [8 16 16] [16 16 8] [8. 16]" data-labels="1|&|1|e|&|a|1|&|a|1|e|&|1|a" data-title="Five beamed groups, each one beat"></div>
+        <p>Where a group mixes lengths, the first beam runs across it all and the second only over the
+          sixteenths. A short stub is a second beam for one sixteenth on its own (the last group).</p>
+        <p>In 4/4, eighths may also be beamed in fours, half a bar, but never across the middle of the
+          bar, so beat 3 can always be seen.</p>
+        <div class="learn-rhythm" data-rhythm="4/4 [8 8 8 8] [8 8 8 8]" data-labels="1|&|2|&|3|&|4|&" data-title="Eighth notes beamed in fours"></div>
+        <p>In older songbooks, each note sung to its own syllable keeps its flag, and only notes sung
+          to one syllable are beamed. Most music today is beamed by beats.</p>
+      </details>
+      <details class="learn">
+        <summary>Other lines that join notes: ties and slurs</summary>
+        <p>A <b>tie</b> is a curved line between two notes of the <b>same pitch</b>. Play them as one
+          note, as long as both together.</p>
+        <div class="learn-rhythm" data-rhythm="h~ q q~ 8" data-labels="3|1½" data-title="A half tied to a quarter, and a quarter tied to an eighth"></div>
+        <p>Ties make lengths no single note can, and let a note last over a barline:</p>
+        <div class="learn-rhythm" data-rhythm="4/4 h. q~ | q h." data-labels="1|4|2" data-title="A note tied over a barline"></div>
+        <p>A <b>slur</b> looks like a tie but joins notes of <b>different pitches</b>. It means play them
+          smoothly, joined together (legato), and doesn't change how long they are.</p>
+      </details>
+      <details class="learn">
+        <summary>How practice works</summary>
+        <p>Practise shows a note, a rest or a group, and asks how many beats it lasts in 4/4. Tap a note
+          in Progress, or a rhythm on this page, to hear it over a tick on each beat.</p>
+        <p>As with Notes, an answer within <span class="good-sec">3</span> seconds counts as known, and
+          each comes back just before you'd forget it. On a keyboard, 1 to 4 answer, and q, w, e and h
+          for ¼, ½, ¾ and 1½.</p>
+      </details>
+    </section>
+    <section id="page-rhythm-practise" class="page" aria-label="Rhythm: practise" hidden></section>
+    <section id="page-rhythm-progress" class="page" aria-label="Rhythm: progress" hidden><div class="progress"></div></section>
+
+    <section id="page-settings-settings" class="page" aria-label="Settings" hidden>
       <div class="settings">
         <div class="setting">
           <h2>Answer with</h2>
@@ -146,8 +216,8 @@
           </div>
         </div>
         <div class="setting">
-          <h2>New notes a day</h2>
-          <div class="seg" data-setting="newPerDay" role="radiogroup" aria-label="New notes a day">
+          <h2>New cards a day, in each section</h2>
+          <div class="seg" data-setting="newPerDay" role="radiogroup" aria-label="New cards a day, in each section">
             <button type="button" data-value="3">3</button>
             <button type="button" data-value="5">5</button>
             <button type="button" data-value="10">10</button>
@@ -189,11 +259,15 @@
     </section>
   </main>
 
-  <!-- The sections. Note reading is the first; more (rhythm, intervals) will join it here. -->
+  <!-- The sections: Notes (pitch), Rhythm (length, 2026-12-17), and Settings. -->
   <nav class="tabbar" aria-label="Sections">
     <button type="button" data-section="notes" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
       <span>Notes</span>
+    </button>
+    <button type="button" data-section="rhythm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3.5 18h-13z"/><path d="M12 16l5-11"/><path d="M7.5 13h9"/></svg>
+      <span>Rhythm</span>
     </button>
     <button type="button" data-section="settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
