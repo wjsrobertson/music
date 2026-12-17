@@ -1,0 +1,22 @@
+{
+  "version": "0.1.1",
+  "date": "2026-12-17T06:20:55Z",
+  "files": {
+    "": "5318983a0d8cb65f",
+    "styles.css": "16bd69139395b860",
+    "version.js": "d719ccb8e9e5d483",
+    "js/app.js": "88741f11c075c755",
+    "js/audio.js": "a1b5ea8fc3511bed",
+    "js/backup.js": "fec6bf73564904e0",
+    "js/glyphs.js": "4232ea4d7d4c77f4",
+    "js/notes.js": "40f3de3ae6278dd5",
+    "js/srs.js": "1a62b5b3cc1de4a5",
+    "js/staff.js": "e07bb652519f7247",
+    "js/store.js": "21ac1cfadd8d4c99",
+    "app.webmanifest": "303a4bf416e860c6",
+    "icons/icon-192.png": "ceeb1e0093be8d05",
+    "icons/icon-512.png": "208fc8d8668ad0e0",
+    "icons/apple-touch-icon.png": "58b1b9a5dc69e58f",
+    "icons/favicon-32.png": "1065c480b398d237"
+  }
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Adds "Version: 1.0.N" to the commit message, the version pre-commit just staged in version.js
+# (2026-12-01), so `git log` shows which commit a phone's version is.
+v=$(git show :version.js 2>/dev/null | sed -n "s/.*APP_VERSION = '\([0-9.]*\)'.*/\1/p")
+[ -n "$v" ] && git interpret-trailers --in-place --if-exists replace --trailer "Version: $v" "$1"
+exit 0

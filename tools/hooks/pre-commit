@@ -1,0 +1,21 @@
+#!/bin/sh
+# As learnthai's (2026-12-01): bumps version.js on every commit, so a phone's Settings shows which
+# commit it has. The version is MAJOR.MINOR.N; N is the last commit's plus one, read from HEAD so a hand
+# edit or a retried commit doesn't skip ahead. MAJOR.MINOR are changed by hand in version.js and kept.
+# Turned on with: git config core.hooksPath tools/hooks
+set -e
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+# Saved progress must survive every change (CLAUDE.md): the checks load every golden backup file.
+node tools/check.mjs >/dev/null || { node tools/check.mjs; echo 'pre-commit: tools/check.mjs failed'; exit 1; }
+prev=$(git show HEAD:version.js 2>/dev/null | sed -n "s/.*APP_VERSION = '\{0,1\}\([0-9.]*\).*/\1/p")
+prev=${prev##*.}
+[ -n "$prev" ] || prev=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+next=$((prev + 1))
+base=$(sed -n "s/.*APP_VERSION = '\([0-9]*\.[0-9]*\)\.[0-9]*'.*/\1/p" version.js)
+[ -n "$base" ] || base=0.1
+sed -i "s/APP_VERSION = .*;/APP_VERSION = '$base.$next';/" version.js
+git add version.js
+# version.json, from what's being committed: the version, its date and each app file's hash.
+# sw.js's update check reads it alone.
+node tools/version_manifest.mjs --write

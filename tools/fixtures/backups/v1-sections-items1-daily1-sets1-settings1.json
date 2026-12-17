@@ -1,0 +1,60 @@
+{
+ "format": "readmusic-backup",
+ "version": 1,
+ "app": "golden",
+ "exported": "2026-12-17T10:00:00.000Z",
+ "sections": {
+  "items": {
+   "v": 1,
+   "data": {
+    "treble:E4": {
+     "s": 4.2,
+     "d": 5.1,
+     "due": 1797847200000,
+     "last": 1797501600000,
+     "reps": 3,
+     "h": "101",
+     "ms": 2100
+    },
+    "bass:C3": {
+     "s": 0.4,
+     "d": 7,
+     "due": 1797502200000,
+     "last": 1797501600000,
+     "reps": 1,
+     "lapses": 1,
+     "h": "0"
+    }
+   }
+  },
+  "daily": {
+   "v": 1,
+   "data": {
+    "2026-12-17": {
+     "n": 12,
+     "ok": 10,
+     "fresh": 3,
+     "ms": 21000,
+     "moreNew": 0
+    }
+   }
+  },
+  "sets": {
+   "v": 1,
+   "data": [
+    "treble-lines",
+    "bass-spaces"
+   ]
+  },
+  "settings": {
+   "v": 1,
+   "data": {
+    "theme": "light",
+    "answer": "piano",
+    "sound": false,
+    "newPerDay": 3,
+    "goodSec": 5
+   }
+  }
+ }
+}

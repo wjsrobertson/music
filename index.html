@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Read Music</title>
+  <meta name="description" content="Learn to read music: notes on the treble and bass staff, with spaced practice.">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Read Music">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // The theme before the first paint, so a light theme doesn't flash dark.
+    try { const t = JSON.parse(localStorage.getItem('readmusic:v1'))?.settings?.theme; if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar"><h1 id="page-title">Practise</h1></header>
+
+  <main>
+    <!-- Practise: a note on a staff, named with the letters or a piano. -->
+    <section id="page-practise" class="page" aria-labelledby="page-title">
+      <div class="practise-head">
+        <button id="sets-btn" class="chip" type="button" aria-haspopup="dialog">
+          <span id="sets-summary">Treble lines</span><span aria-hidden="true"> ▾</span>
+        </button>
+        <span id="counts" class="muted"></span>
+      </div>
+
+      <div id="card" class="card">
+        <div id="staff-wrap" class="staff-wrap"></div>
+        <p id="prompt" class="prompt" aria-live="polite"></p>
+      </div>
+
+      <div id="pad" class="pad"></div>
+
+      <div id="done" class="card done" hidden>
+        <h2 id="done-title">Round done</h2>
+        <p id="done-text" class="muted"></p>
+        <div class="row">
+          <button id="again-btn" class="btn primary" type="button">Another round</button>
+          <button id="more-new-btn" class="btn" type="button">Learn more notes today</button>
+          <button id="extra-btn" class="btn" type="button">Practise anyway</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Learn: what the staff and clefs mean. Sections start closed (as learnthai's Learn pages). -->
+    <section id="page-learn" class="page" hidden>
+      <details class="learn">
+        <summary>The staff</summary>
+        <p>Music is written on a <b>staff</b> of five lines. Each line and each space between lines is
+          one note. Going up one place, line to space or space to line, goes up one letter:
+          A B C D E F G, then A again.</p>
+        <div class="learn-staff" data-staff="treble" data-notes="E4,F4,G4,A4,B4,C5,D5,E5,F5" data-labels="1"></div>
+        <p>The <b>clef</b> at the start says which note is which. The two you'll meet most are the treble
+          and the bass clef.</p>
+      </details>
+      <details class="learn">
+        <summary>The treble clef</summary>
+        <p>The treble clef is also called the <b>G clef</b>: its curl wraps around the second line up,
+          which is the G above middle C. It's used for higher notes: the right hand on the piano, and the
+          violin, flute, trumpet and voice.</p>
+        <div class="learn-staff" data-staff="treble" data-notes="E4,G4,B4,D5,F5" data-labels="1"></div>
+        <p><b>Lines</b>, bottom to top: E G B D F, "<i>Every Good Boy Deserves Fudge</i>".</p>
+        <div class="learn-staff" data-staff="treble" data-notes="F4,A4,C5,E5" data-labels="1"></div>
+        <p><b>Spaces</b>, bottom to top, spell <b>FACE</b>.</p>
+      </details>
+      <details class="learn">
+        <summary>The bass clef</summary>
+        <p>The bass clef is also called the <b>F clef</b>: its two dots sit either side of the fourth line
+          up, the F below middle C. It's used for lower notes: the left hand on the piano, and the cello,
+          bassoon, trombone and bass guitar.</p>
+        <div class="learn-staff" data-staff="bass" data-notes="G2,B2,D3,F3,A3" data-labels="1"></div>
+        <p><b>Lines</b>, bottom to top: G B D F A, "<i>Good Boys Do Fine Always</i>".</p>
+        <div class="learn-staff" data-staff="bass" data-notes="A2,C3,E3,G3" data-labels="1"></div>
+        <p><b>Spaces</b>, bottom to top: A C E G, "<i>All Cows Eat Grass</i>".</p>
+      </details>
+      <details class="learn">
+        <summary>Ledger lines and middle C</summary>
+        <p>Notes above or below the staff get short <b>ledger lines</b> of their own, spaced like the
+          staff's lines. Count them as you would the staff.</p>
+        <div class="learn-staff" data-staff="treble" data-notes="A3,B3,C4,D4" data-labels="1"></div>
+        <p><b>Middle C</b> sits on one ledger line: just below the treble staff, or just above the bass
+          staff. It's the same note, the one in the middle of a piano.</p>
+        <div class="learn-staff" data-staff="bass" data-notes="B3,C4,D4,E4" data-labels="1"></div>
+      </details>
+      <details class="learn">
+        <summary>Landmarks: read faster</summary>
+        <p>Mnemonics get you started, but fluent readers don't spell out every note from the bottom
+          line. They know a few <b>landmark</b> notes at sight and read the rest as a step or skip from
+          the nearest one.</p>
+        <div class="learn-staff" data-staff="treble" data-notes="C4,G4,C5,F5,C6" data-labels="1"></div>
+        <p>Treble landmarks: middle C, G (the clef's own line), third-space C, top-line F and high C.</p>
+        <div class="learn-staff" data-staff="bass" data-notes="C2,F3,C3,C4" data-labels="1"></div>
+        <p>Bass landmarks: low C, F (the clef's own line), second-space C and middle C.</p>
+      </details>
+      <details class="learn">
+        <summary>How practice works</summary>
+        <p>Each note you learn comes back just before you'd forget it: soon at first, then less and less
+          often. A wrong answer brings it back in a few minutes. A right answer within
+          <span class="good-sec">3</span> seconds counts as known; a slower one comes back sooner,
+          because reading music needs notes you know at a glance, not ones you work out.</p>
+        <p>A few minutes every day does more than an hour once a week. Pick the note sets you're
+          working on with the button at the top of Practise.</p>
+      </details>
+    </section>
+
+    <section id="page-progress" class="page" hidden>
+      <div id="progress"></div>
+    </section>
+
+    <section id="page-settings" class="page" hidden>
+      <div class="settings">
+        <div class="setting">
+          <h2>Answer with</h2>
+          <div class="seg" data-setting="answer" role="radiogroup" aria-label="Answer with">
+            <button type="button" data-value="letters">Letters</button>
+            <button type="button" data-value="piano">Piano</button>
+          </div>
+          <p class="muted small">Piano: a one-octave keyboard without letters on its keys.</p>
+        </div>
+        <div class="setting">
+          <h2>Quick enough to count as known</h2>
+          <div class="seg" data-setting="goodSec" role="radiogroup" aria-label="Seconds">
+            <button type="button" data-value="2">2 s</button>
+            <button type="button" data-value="3">3 s</button>
+            <button type="button" data-value="5">5 s</button>
+            <button type="button" data-value="10">10 s</button>
+          </div>
+        </div>
+        <div class="setting">
+          <h2>New notes a day</h2>
+          <div class="seg" data-setting="newPerDay" role="radiogroup" aria-label="New notes a day">
+            <button type="button" data-value="3">3</button>
+            <button type="button" data-value="5">5</button>
+            <button type="button" data-value="10">10</button>
+          </div>
+        </div>
+        <div class="setting">
+          <h2>Sound</h2>
+          <div class="seg" data-setting="sound" role="radiogroup" aria-label="Sound">
+            <button type="button" data-value="true">On</button>
+            <button type="button" data-value="false">Off</button>
+          </div>
+          <p class="muted small">On an iPhone, the silent switch mutes it.</p>
+        </div>
+        <div class="setting">
+          <h2>Theme</h2>
+          <div class="seg" data-setting="theme" role="radiogroup" aria-label="Theme">
+            <button type="button" data-value="dark">Dark</button>
+            <button type="button" data-value="charcoal">Charcoal</button>
+            <button type="button" data-value="light">Light</button>
+          </div>
+        </div>
+        <div class="setting">
+          <h2>Backup</h2>
+          <p class="muted small">A file of your progress and settings. Loading one merges it with what's
+            here, so nothing is lost either way.</p>
+          <div class="row">
+            <button id="export-btn" class="btn" type="button">Export</button>
+            <button id="load-btn" class="btn" type="button">Load…</button>
+            <input id="load-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="backup-msg" class="muted small" aria-live="polite"></p>
+        </div>
+        <div class="setting">
+          <h2>Start again</h2>
+          <button id="reset-btn" class="btn danger" type="button">Reset progress…</button>
+        </div>
+        <p class="muted small version">Version <span id="version"></span></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Pages">
+    <button type="button" data-page="practise" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+      <span>Practise</span>
+    </button>
+    <button type="button" data-page="learn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>
+      <span>Learn</span>
+    </button>
+    <button type="button" data-page="progress">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Progress</span>
+    </button>
+    <button type="button" data-page="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <dialog id="sets-dialog" aria-labelledby="sets-title">
+    <div class="dialog-head">
+      <h2 id="sets-title">Notes to practise</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div id="sets-list" class="sets-list"></div>
+    <div class="dialog-foot"><button class="btn primary" type="button" data-close>Done</button></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text" class="muted"></p>
+    <div class="dialog-foot row">
+      <button class="btn" type="button" value="no" data-close>Cancel</button>
+      <button id="confirm-yes" class="btn danger" type="button">Reset</button>
+    </div>
+  </dialog>
+
+  <div id="update-bar" class="update-bar" hidden>
+    <span>A new version is ready.</span>
+    <button id="update-btn" class="btn primary" type="button">Reload</button>
+  </div>
+</body>
+</html>

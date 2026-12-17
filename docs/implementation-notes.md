@@ -1,0 +1,54 @@
+# Implementation notes
+
+What's been built and why, a section per change. Newest last.
+
+## 2026-12-17: the first version, from learnthai's template
+
+The user asked how long it takes to get good at reading music, then asked to use `../learnthai` as
+the template for readmusic. Rather than copy learnthai's 1.2 MB `app.js`, this is a small app built
+on its patterns:
+
+- **Taken from learnthai:** plain files with no build step; the PWA shell (`sw.js`, `version.json`
+  with each file's hash, the update bar); the commit hooks (version N per commit, `Version:` trailer,
+  pre-push check) and `tools/version_manifest.mjs` unchanged; FSRS with learnthai's changes (the 4 am
+  study day, same-day repeats never lengthening a gap, Hard capped at 1.2× the last gap); the
+  Dark, Charcoal and Light theme tokens and their contrast rules; the backup requirement (versioned
+  sections, merge on load, sections from a newer version held and exported again, golden files);
+  the headless screenshot tool's CDP client.
+- **New here:**
+  - **The staff is SVG**, drawn by `js/staff.js`. The clefs are outlines from Noto Music (OFL),
+    pulled out by `tools/extract_glyphs.py`, so they look and sit the same on every device whatever
+    fonts it has. Noto Music's staff space is 250 units and its clefs' origin is the bottom line
+    (checked by eye: the G clef's curl on G4, the F clef's dots either side of F3).
+  - **Cards are notes on a clef**, keyed `treble:E4`. The same pitch on two clefs is two cards.
+  - **Sets** (`js/notes.js`): treble lines, spaces, below and above the staff, then the same for the
+    bass. Treble lines and spaces are on at first.
+  - **Grading by speed:** wrong is Again, right within Settings' time (3 s at first) is Good, slower
+    is Hard. No Easy. Fluent reading means knowing a note at a glance, so a slow right answer comes
+    back sooner.
+  - **A new note** is shown with its name and where it sits, and is asked a few cards later.
+    New notes a day: 5 at first (Settings). "Learn more notes today" adds another day's worth.
+  - **A miss** shows the answer on the staff and needs the right letter to go on, then comes back
+    3 cards later in the round (and 10 minutes later by the schedule).
+  - **Answer with letters** (C to B) **or a piano** (one octave, unlabelled). The piano doesn't test
+    the octave, and its black keys aren't answers yet: there are no sharps or flats in the sets.
+    A to G on a keyboard answer too.
+  - **Sound** is made with Web Audio (`js/audio.js`): a few decaying partials, so nothing to
+    download. The iPhone's silent switch mutes it (said in Settings).
+  - **Progress:** today, days in a row, solid notes (stability 21 days or more), the last two weeks,
+    and every note's state and usual answer time. Tap a note to hear it.
+  - **Learn:** the staff, both clefs with their mnemonics, ledger lines and middle C, landmark notes,
+    and how practice works. Sections start closed, as learnthai's Learn pages do. Tap a staff to hear it.
+- **Checked:** `node tools/check.mjs` (notes, FSRS cases, the v1 golden backup, held sections,
+  order-free merging). `tools/phone_shots.py` played a full round in Dark, Light and Charcoal at
+  390×664, 390×844 and 1200×800: no overflow, no script errors, the piano clear of the tab bar at 664.
+
+### Ideas not built yet
+
+- Note-reading on the grand staff (both clefs at once), and alto/tenor clefs.
+- Sharps, flats and key signatures; then the piano's black keys become answers.
+- Octave-exact answers on a wider keyboard (needs a scrolling or two-row keyboard to keep 44 px keys).
+- Intervals (step or skip, read by shape) and landmark-based drills.
+- Rhythm reading: clap or tap along to a bar.
+- Hearing the note and finding it on the staff (the reverse direction).
+- Sync between devices (learnthai's QR key and Nostr design).

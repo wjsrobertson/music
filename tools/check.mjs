@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+// The app's checks, run by tools/hooks/pre-commit. No browser: the modules are pure where it matters.
+//
+//   node tools/check.mjs                   run them
+//   node tools/check.mjs --write-current   freeze today's backup format as a new golden file
+//                                          (after a section's `v` changes; never edit an old one)
+//
+// What's checked:
+//  - notes: positions on each staff, every set's notes on its own clef, keys unique;
+//  - srs: the waits FSRS gives in the cases that matter (first answers, a miss, same-day repeats);
+//  - backups (CLAUDE.md, "Saved progress and backups"): every golden file in tools/fixtures/backups/
+//    loads into today's backup.js keeping every card it had; a file from a newer version keeps what
+//    it doesn't understand and exports it again; loading twice or in either order gives the same store.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+import { SETS, ALL_CARDS, CARD_BY_KEY, posOn, stepOf, describePos, midiOf, KEY_MOVES } from '../js/notes.js';
+import { schedule, DAY, MINUTE, intervalOf, DEFAULTS } from '../js/srs.js';
+import { exportBackup, loadBackup, SECTIONS } from '../js/backup.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const goldenDir = join(root, 'tools/fixtures/backups');
+let failed = 0;
+function check(name, fn) {
+  try { fn(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message.split('\n').join('\n     ')}`); }
+}
+
+// ---- notes
+check('notes: staff positions', () => {
+  assert.equal(posOn('treble', 'E4'), 0);
+  assert.equal(posOn('treble', 'F5'), 8);
+  assert.equal(posOn('treble', 'C4'), -2);
+  assert.equal(posOn('bass', 'G2'), 0);
+  assert.equal(posOn('bass', 'A3'), 8);
+  assert.equal(posOn('bass', 'C4'), 10);
+  assert.equal(midiOf('C4'), 60);
+  assert.equal(midiOf('A4'), 69);
+  assert.equal(stepOf('B3') + 1, stepOf('C4'));
+  assert.equal(describePos(-2), 'on the 1st ledger line below');
+  assert.equal(describePos(1), 'the 1st space up');
+});
+check('notes: every set on its clef, lines on lines and spaces on spaces', () => {
+  for (const s of SETS) for (const n of s.notes) {
+    const p = posOn(s.clef, n);
+    if (s.id.endsWith('lines')) assert.ok(p % 2 === 0 && p >= 0 && p <= 8, `${s.id} ${n}`);
+    if (s.id.endsWith('spaces')) assert.ok(p % 2 === 1 && p > 0 && p < 8, `${s.id} ${n}`);
+    if (s.id.endsWith('low')) assert.ok(p < 0, `${s.id} ${n}`);
+    if (s.id.endsWith('high')) assert.ok(p > 8, `${s.id} ${n}`);
+  }
+  assert.equal(new Set(ALL_CARDS.map((c) => c.key)).size, ALL_CARDS.length, 'a card in two sets');
+});
+check('notes: KEY_MOVES lead to cards that exist (or null)', () => {
+  for (const [from, to] of Object.entries(KEY_MOVES)) assert.ok(to === null || CARD_BY_KEY[to] || to in KEY_MOVES, `${from} → ${to}`);
+});
+
+// ---- srs
+const T0 = Date.UTC(2026, 11, 17, 10);  // 10:00 UTC
+const days = (it) => Math.round((it.due - it.last) / DAY);
+check('srs: first answers wait the settings\' days; a miss, minutes', () => {
+  assert.equal(days(schedule(null, 3, T0)), DEFAULTS.firstGoodDays);
+  assert.equal(days(schedule(null, 2, T0)), DEFAULTS.firstHardDays);
+  assert.equal(schedule(null, 1, T0).due - T0, DEFAULTS.againMin * MINUTE);
+});
+check('srs: right answers on later days grow the gap; a slow one by 1.2× at most', () => {
+  let it = schedule(null, 3, T0);
+  const gaps = [];
+  let t = T0;
+  for (let i = 0; i < 4; i++) { t = it.due; it = schedule(it, 3, t); gaps.push(days(it)); }
+  for (let i = 1; i < gaps.length; i++) assert.ok(gaps[i] > gaps[i - 1], `gaps ${gaps}`);
+  const hard = schedule(it, 2, it.due);
+  assert.ok(days(hard) <= Math.max(days(it) + 1, Math.round(days(it) * 1.2)), `hard ${days(hard)} after ${days(it)}`);
+});
+check('srs: repeats on the same day never lengthen the gap', () => {
+  const a = schedule(null, 3, T0);
+  const b = schedule(a, 3, T0 + 5 * MINUTE);
+  assert.ok(b.s <= a.s, `${b.s} > ${a.s}`);
+});
+check('srs: a miss after a gap counts a lapse and shortens stability', () => {
+  let it = schedule(null, 3, T0);
+  it = schedule(it, 3, it.due);
+  const s = it.s;
+  it = schedule(it, 1, it.due);
+  assert.equal(it.lapses, 1);
+  assert.ok(it.s < s);
+  assert.ok(intervalOf(1, 0.9) > 0.99 && intervalOf(1, 0.9) < 1.01, 'retention 0.9: stability is the interval');
+});
+
+// ---- backups
+const storeWith = (items, extra = {}) => ({ items, daily: {}, sets: ['treble-lines'], settings: { theme: 'dark' }, held: {}, ...extra });
+const goldens = readdirSync(goldenDir).filter((f) => f.endsWith('.json')).sort();
+check('backup: there is a golden file for every section version', () => {
+  const v = Math.max(...Object.values(SECTIONS));
+  assert.ok(goldens.length >= v, `${goldens.length} golden files`);
+});
+for (const f of goldens) {
+  check(`backup: golden ${f} loads, keeping every card and day`, () => {
+    const file = JSON.parse(readFileSync(join(goldenDir, f), 'utf8'));
+    const { store } = loadBackup(storeWith({}), file);
+    for (const k of Object.keys(file.sections.items?.data || {})) {
+      let key = k;
+      while (key in KEY_MOVES) key = KEY_MOVES[key];
+      if (key !== null) assert.ok(store.items[key], `lost ${k}`);
+    }
+    for (const d of Object.keys(file.sections.daily?.data || {})) assert.ok(store.daily[d], `lost day ${d}`);
+    // And out again: today's export of it loads back to the same store.
+    const again = loadBackup(storeWith({}), exportBackup(store, { app: 'check' })).store;
+    assert.deepEqual(again.items, store.items);
+  });
+}
+check('backup: a newer version\'s sections are held and exported again', () => {
+  const file = exportBackup(storeWith({ 'treble:E4': { s: 3, last: T0, reps: 2 } }), { app: 'x' });
+  file.sections.items.v = SECTIONS.items + 1;
+  file.sections.rhythms = { v: 1, data: { anything: [1, 2] } };
+  const { store, report } = loadBackup(storeWith({}), file);
+  assert.deepEqual(report.held.sort(), ['items', 'rhythms']);
+  const out = exportBackup(store, { app: 'x' });
+  assert.deepEqual(out.sections.rhythms, file.sections.rhythms);
+  assert.deepEqual(out.sections.items, file.sections.items);
+});
+check('backup: merging is order-free and loading twice changes nothing', () => {
+  const A = exportBackup(storeWith({ 'treble:E4': { s: 3, last: T0, reps: 2 }, 'treble:G4': { s: 1, last: T0, reps: 1 } }, { daily: { '2026-12-16': { n: 5, ok: 4 } } }), { app: 'a' });
+  const B = exportBackup(storeWith({ 'treble:E4': { s: 9, last: T0 + DAY, reps: 3 } }, { daily: { '2026-12-16': { n: 3, ok: 3 }, '2026-12-17': { n: 2, ok: 1 } }, sets: ['bass-lines'] }), { app: 'b' });
+  const empty = storeWith({}, { sets: [] });
+  const ab = loadBackup(loadBackup(empty, A).store, B).store;
+  const ba = loadBackup(loadBackup(empty, B).store, A).store;
+  assert.deepEqual(ab.items, ba.items);
+  assert.deepEqual(ab.daily, ba.daily);
+  assert.deepEqual(ab.sets, ba.sets);
+  assert.equal(ab.items['treble:E4'].s, 9);
+  assert.deepEqual(loadBackup(ab, B).store.items, ab.items);
+});
+check('backup: not a backup is refused', () => {
+  assert.throws(() => loadBackup(storeWith({}), { hello: 1 }));
+});
+
+if (process.argv.includes('--write-current')) {
+  const v = Math.max(...Object.values(SECTIONS));
+  const name = `v${goldens.length + 1}-sections-${Object.entries(SECTIONS).map(([k, x]) => `${k}${x}`).join('-')}.json`;
+  const sample = storeWith(
+    { 'treble:E4': { s: 4.2, d: 5.1, due: T0 + 4 * DAY, last: T0, reps: 3, h: '101', ms: 2100 }, 'bass:C3': { s: 0.4, d: 7, due: T0 + 10 * MINUTE, last: T0, reps: 1, lapses: 1, h: '0' } },
+    { daily: { '2026-12-17': { n: 12, ok: 10, fresh: 3, ms: 21000, moreNew: 0 } }, sets: ['treble-lines', 'bass-spaces'], settings: { theme: 'light', answer: 'piano', sound: false, newPerDay: 3, goodSec: 5 } });
+  writeFileSync(join(goldenDir, name), JSON.stringify(exportBackup(sample, { app: 'golden', now: T0 }), null, 1) + '\n');
+  console.log(`wrote tools/fixtures/backups/${name} (sections at v${v})`);
+}
+
+if (failed) { console.log(`${failed} failed`); process.exit(1); }
