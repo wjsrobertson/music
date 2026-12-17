@@ -179,3 +179,32 @@ into the sections."
   `tools/phone_shots.py`: Home before and after, its buttons landing where they say, mixed rounds through
   the set picker and Learn more today, every page; three themes, 664, 844 and desktop; no overflow, no
   script errors.
+
+## 2026-12-17: Home is all of Progress
+
+The user: "Rather than deep linking into Progress from the home/progress page - it should have all the
+details there (expandable is fine.). Again, please take a look at learnthai for ideas".
+
+- **The sections' Progress pages went** (and `js/progress.js`): each section is Learn | Practise. A section
+  last left on Progress comes back to its first page.
+- **Home** (`js/home.js`), after learnthai's Home (its notes of 2026-12-01 and 2026-12-13):
+  - **Try next:** one suggestion large and two as rows, each button saying what it starts: review what's
+    due, practise slipping cards (3 or more), learn the day's new cards (naming the set next), start the
+    next set once every chosen card is met (it's chosen for you), read two bars if not yet today.
+  - **This week:** days and answers in the heading; days in a row and the best as a quiet line; answers,
+    right and days against the week before; 12 weeks of days, a column a week, Monday at the top,
+    shaded in quarters of the busiest day, today outlined.
+  - **Notes and Rhythm:** due and new; the chosen cards by strength: learning (held under a week), young
+    (1–3 weeks), solid (3 or more; `SOLID_DAYS`); right, usual answer time and answers over the last 4
+    weeks; **Keep slipping** (missed twice or more in the last 8 answers and not right in each of the last
+    3, from each item's `h`), each with its answers as dots, and Practise these (a round of just those:
+    `Practice.start({ only })`); each set chosen or started with a bar; **Show every note ▾** folds open
+    every card's chip, as Progress had (tap to hear). A fold's state is this device's (`nav.homeOpen`).
+  - **Read:** reads, notes right, in time (4 weeks), and a bar a day for 4 weeks.
+- Periods in weeks, as learnthai settled on: this week; rates over the last 4 weeks; the calendar, 12.
+- Fixed on the way: the page's nav record was rewritten on every page change, dropping anything else
+  in it (`homeOpen`); and Home's actions split card keys (`treble:E4`) on their colon.
+- Checked: `tools/check.mjs` (slipping, strengths, days in a row); `tools/phone_shots.py` seeds a history
+  (slipping cards, 8 weeks of days), shoots Home whole with its folds open, taps every Home button and
+  checks where it lands (Practise these asks exactly those cards), and checks folds survive a reload;
+  three themes, 664, 844 and desktop; no overflow, no script errors.

@@ -150,7 +150,7 @@ def main():
                 js(ws, f"localStorage.clear(); localStorage.setItem('readmusic:v1', JSON.stringify({{settings: {{theme: '{theme}', sound: false}}}})); location.reload()")
                 for _ in range(50):
                     time.sleep(0.2)
-                    if js(ws, "!!document.querySelector('#page-home-home .home-card')"): break
+                    if js(ws, "!!document.querySelector('#page-home-home .pg')"): break
                 else:
                     raise SystemExit(f'{dev}: app did not load (is the server on 8766 running?)')
                 p = lambda name: os.path.join(out, f'{label}-{theme}-{dev}-{name}.png')
@@ -175,14 +175,44 @@ def main():
                     play_round(ws, sec, lambda name: p(f'{sec}-mixed-{name}'), f'{theme} {dev} {sec} mixed')
                 go(ws, 'read', 'practise')
                 read_round(ws, p, f'{theme} {dev}')
-                go(ws, 'home'); time.sleep(0.2)
+                # A made-up history for Home: three cards slipping, a few weeks of days, some held longer.
+                js(ws, """(() => { const s = JSON.parse(localStorage.getItem('readmusic:v1')); const D = 86400000, now = Date.now();
+                    const k = (t) => { const d = new Date(t - 4 * 3600000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+                    for (let i = 1; i < 60; i++) if (i % 3) s.daily[k(now - i * D)] = { n: 10 + (i * 7) % 30, ok: 8 + (i * 5) % 20, ms: 30000, rhythm_n: i % 2 ? 6 : 0, rhythm_ok: i % 2 ? 5 : 0, read_n: i % 4 ? 0 : 2, read_notes: 12, read_ok: 10 };
+                    for (const [key, h] of [['treble:G4', '1101001'], ['treble:D5', '10100'], ['treble:F5', '0110']]) Object.assign(s.items[key] ||= { s: 1, d: 5, due: now + D, last: now, reps: 4 }, { h });
+                    for (const key of ['treble:E4', 'treble:B4']) Object.assign(s.items[key], { s: 25 });
+                    if (s.items['treble:A4']) s.items['treble:A4'].s = 10;
+                    localStorage.setItem('readmusic:v1', JSON.stringify(s)); location.reload(); })()""")
+                for _ in range(50):
+                    time.sleep(0.2)
+                    if js(ws, "!!document.querySelector('#page-home-home .pg')"): break
                 shot(ws, p('0-home-after'))
-                # Home's buttons go into the sections.
-                for sec, pg in [('notes', 'practise'), ('rhythm', 'progress'), ('read', 'practise')]:
+                # Home whole, its folds open: a tall window, then back.
+                js(ws, "document.querySelectorAll('#page-home-home details.fold').forEach(d => d.open = true)")
+                full_h = js(ws, "document.documentElement.scrollHeight")
+                ws.call('Emulation.setDeviceMetricsOverride', width=w, height=min(full_h, 6000), deviceScaleFactor=1, mobile=mobile); time.sleep(0.4)
+                shot(ws, p('0-home-full'))
+                ws.call('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=2 if mobile else 1, mobile=mobile); time.sleep(0.3)
+                print(f'{theme} {dev}: home: try next {js(ws, "[...document.querySelectorAll(\'#page-home-home [data-act]\')].slice(0, 3).map(b => b.dataset.act.split(\':\').slice(0, 2).join(\':\'))")}, slipping {js(ws, "document.querySelectorAll(\'#page-home-home .slip\').length")}, page {full_h} tall')
+                # Every Home button lands in its section's Practise; Practise these asks just those cards.
+                acts = js(ws, "[...new Set([...document.querySelectorAll('#page-home-home [data-act]')].map(b => b.dataset.act))]")
+                for act in acts:
                     go(ws, 'home')
-                    js(ws, f"document.querySelector('#page-home-home [data-go=\"{sec}:{pg}\"]').click()"); time.sleep(0.2)
-                    ok = js(ws, f"!document.querySelector('#page-{sec}-{pg}').hidden && document.querySelector('.tabbar [aria-current=page]').dataset.section === '{sec}'")
-                    if not ok: print(f'{theme} {dev}: Home → {sec} {pg} did not land there')
+                    js(ws, f"document.querySelector('#page-home-home [data-act=\"{act}\"]').click()"); time.sleep(0.3)
+                    sec = act.split(':')[1]
+                    ok = js(ws, f"!document.querySelector('#page-{sec}-practise').hidden && document.querySelector('.tabbar [aria-current=page]').dataset.section === '{sec}'")
+                    if not ok: print(f'{theme} {dev}: Home {act[:40]} did not land on {sec} practise')
+                    if act.startswith('only:'):
+                        keys = set(act.split(':', 2)[2].split(','))
+                        asked = js(ws, f"(() => {{ const pr = window.__readmusic.practiceFor('{sec}'); return [pr.current, ...pr.queue].filter(Boolean).map(q => q.key); }})()")
+                        if set(asked) != keys: print(f'{theme} {dev}: Practise these asked {asked}, not {keys}')
+                        else: shot(ws, p('0-home-slipping-round'))
+                # Folds keep their state on this device: all opened above, then Notes' shut, then a reload.
+                go(ws, 'home'); time.sleep(0.2)
+                js(ws, "document.querySelector('#page-home-home .fold summary').click()"); time.sleep(0.1)
+                js(ws, "location.reload()"); time.sleep(1.2)
+                folds = js(ws, "[...document.querySelectorAll('#page-home-home details.fold')].map(d => d.dataset.fold + (d.open ? ' open' : ' shut'))")
+                if folds != ['notes-cards shut', 'rhythm-cards open']: print(f'{theme} {dev}: folds after a reload: {folds}')
                 js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
                 js(ws, "document.querySelector('#page-notes-practise .sets-btn').click()"); time.sleep(0.4)
                 shot(ws, p('4b-sets'))
@@ -205,7 +235,7 @@ def main():
                 js(ws, "document.querySelector('#sets-list input[value=bass-lines]').click()")
                 js(ws, "document.querySelector('#sets-dialog .icon-btn').click()"); time.sleep(0.3)
                 print(f'{theme} {dev}: after adding bass lines: {js(ws, "document.querySelector(\'#page-notes-practise .sets-summary\').textContent")!r}, {js(ws, "document.querySelector(\'#page-notes-practise .counts\').textContent")!r}')
-                pages = [(s, g) for s in ['notes', 'rhythm', 'read'] for g in ('learn', 'progress')]
+                pages = [(s, 'learn') for s in ['notes', 'rhythm', 'read']]
                 for sec, pg in pages + [('settings', 'settings')]:
                     go(ws, sec, pg if sec != 'settings' else None)
                     if pg == 'learn':
@@ -220,10 +250,10 @@ def main():
                         shot(ws, p(f'5-{sec}-{pg}'))
                 # Piano: chosen in Settings, then a new round of more notes.
                 js(ws, "document.querySelector('[data-setting=answer] [data-value=piano]').click()")
-                # Back to Notes: it comes back to Progress, the page it was last on; then Practise.
+                # Back to Notes: it comes back to Learn, the page it was last on; then Practise.
                 js(ws, "document.querySelector('.tabbar [data-section=notes]').click()"); time.sleep(0.2)
                 back = js(ws, "document.querySelector('.page-switch[data-section=notes] [aria-checked=true]').dataset.page")
-                if back != 'progress': print(f'{theme} {dev}: Notes came back to {back}, not progress')
+                if back != 'learn': print(f'{theme} {dev}: Notes came back to {back}, not learn')
                 js(ws, "document.querySelector('.page-switch[data-section=notes] [data-page=practise]').click()"); time.sleep(0.2)
                 js(ws, "document.querySelector('#page-notes-practise .more-new-btn').click()"); time.sleep(0.5)
                 shot(ws, p('6-piano'))

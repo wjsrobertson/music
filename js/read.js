@@ -301,32 +301,3 @@ function flash(btn, cls) {
   btn.classList.add(cls);
   setTimeout(() => btn.classList.remove(cls), 350);
 }
-
-export function renderReadProgress(el) {
-  const s = loadStore();
-  const DAY = 86400000;
-  const now = Date.now();
-  const t = s.daily[dayKey(now)] || {};
-  const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '–');
-  const days = [];
-  for (let i = 13; i >= 0; i--) {
-    const d = s.daily[dayKey(now - i * DAY)] || {};
-    days.push({ n: d.read_n || 0, label: new Date(now - i * DAY).toLocaleDateString(undefined, { weekday: 'narrow' }) });
-  }
-  const max = Math.max(5, ...days.map((d) => d.n));
-  let notes = 0, ok = 0, timed = 0, ontime = 0;
-  for (const d of Object.values(s.daily)) { notes += d.read_notes || 0; ok += d.read_ok || 0; timed += d.read_timed || 0; ontime += d.read_ontime || 0; }
-  el.innerHTML = `
-    <div class="tiles">
-      <div class="tile"><span class="tile-num">${t.read_n || 0}</span><span class="tile-label">bars read today${t.read_notes ? `, ${pct(t.read_ok, t.read_notes)} right` : ''}</span></div>
-      <div class="tile"><span class="tile-num">${pct(ok, notes)}</span><span class="tile-label">notes right, ever (${notes})</span></div>
-      <div class="tile"><span class="tile-num">${pct(ontime, timed)}</span><span class="tile-label">in time, of notes played in time</span></div>
-    </div>
-    <div class="card">
-      <h2>Bars read, the last two weeks</h2>
-      <div class="bars" role="img" aria-label="Bars read each day for the last 14 days: ${days.map((d) => d.n).join(', ')}">
-        ${days.map((d) => `<div class="bar"><div class="bar-fill" style="height:${(100 * d.n) / max}%"></div><span>${d.label}</span></div>`).join('')}
-      </div>
-    </div>
-    <p class="muted small">Each Read is two bars. Name the notes for accuracy; In time for accuracy and timing together.</p>`;
-}

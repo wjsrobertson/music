@@ -21,8 +21,9 @@ import { keyAcc, sounding, KEY_SETS, KEY_NAMES } from '../js/keys.js';
 import { INTERVAL_SETS, SIZES } from '../js/intervals.js';
 import { SYMBOL_SETS } from '../js/symbols.js';
 import { makeExercise } from '../js/read.js';
+import { slipping, strength, streaks } from '../js/home.js';
 import { DECKS } from '../js/decks.js';
-import { schedule, DAY, MINUTE, intervalOf, DEFAULTS } from '../js/srs.js';
+import { schedule, DAY, MINUTE, intervalOf, DEFAULTS, dayKey } from '../js/srs.js';
 import { exportBackup, loadBackup, SECTIONS } from '../js/backup.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,6 +153,25 @@ check('read: two full bars at every level, notes on the staff', () => {
     // Beat by beat, onsets match the events.
     assert.ok(ex.notes.every((n, k) => k === 0 || n.onset > ex.notes[k - 1].onset));
   }
+});
+
+check('home: slipping cards, strengths, days in a row', () => {
+  const items = {
+    'treble:E4': { s: 1, h: '11010010' },   // missed lately: slipping
+    'treble:G4': { s: 1, h: '00111' },      // right in the last 3: not
+    'treble:B4': { s: 30, h: '1111111' },   // never missed: not
+    'treble:D5': { s: 1, h: '0' },          // once: not
+  };
+  const slips = slipping(DECKS.notes, { items });
+  assert.deepEqual(slips.map((x) => x.c.key), ['treble:E4']);
+  assert.equal(strength(undefined), 'new');
+  assert.equal(strength({ s: 3 }), 'learning');
+  assert.equal(strength({ s: 10 }), 'young');
+  assert.equal(strength({ s: 21 }), 'solid');
+  const now = Date.UTC(2026, 11, 17, 12);
+  const dk = (t) => dayKey(t);
+  const daily = { [dk(now)]: { n: 3 }, [dk(now - 86400000)]: { rhythm_n: 2 }, [dk(now - 3 * 86400000)]: { read_notes: 6, read_n: 1 } };
+  assert.deepEqual(streaks({ daily }, now), { streak: 2, best: 2 });
 });
 
 // ---- srs

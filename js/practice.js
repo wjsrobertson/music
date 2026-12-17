@@ -89,7 +89,11 @@ export class Practice {
     const items = loadStore().items;
     const cards = this.enabledCards();
     let queue;
-    if (this.extra) {
+    if (this.only) {
+      // These cards, from Home (Try next, or a panel's slipping cards): each asked once, in a shuffle.
+      queue = shuffle(this.only.filter((k) => this.deck.byKey[k] && items[k]).map((key) => ({ key })));
+      this.only = null;
+    } else if (this.extra) {
       // Practise anyway: cards already met, the least sure first, shuffled a little.
       queue = cards.filter((c) => items[c.key])
         .sort((a, b) => (items[a.key].s + Math.random() * 2) - (items[b.key].s + Math.random() * 2))
@@ -110,8 +114,9 @@ export class Practice {
     this.round = { n: 0, ok: 0, ms: 0 };
   }
 
-  start({ extra = false } = {}) {
+  start({ extra = false, only = null } = {}) {
     this.extra = extra;
+    this.only = only;
     this.build();
     this.q('.done').hidden = true;
     this.q('.practise-card').hidden = false;

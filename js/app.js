@@ -1,5 +1,5 @@
 // Read Music: the sections, their pages, Settings, backups and updates. See docs/implementation-notes.md.
-// The practice loop is js/practice.js and Progress js/progress.js, for any deck (js/decks.js).
+// The practice loop is js/practice.js, for any deck (js/decks.js); Home, all of Progress, js/home.js.
 import { parseNote } from './notes.js';
 import { staffSvg } from './staff.js';
 import { rhythmSvg } from './rhythm.js';
@@ -9,10 +9,9 @@ import { exportBackup, loadBackup } from './backup.js';
 import { playNote, playRhythm, playPhrase } from './audio.js';
 import { DECKS } from './decks.js';
 import { Practice } from './practice.js';
-import { renderProgress } from './progress.js';
 import { scoreSvg } from './score.js';
 import { sounding } from './keys.js';
-import { Reader, renderReadProgress } from './read.js';
+import { Reader } from './read.js';
 import { SYMBOL_SETS, symbolsDeck } from './symbols.js';
 import { renderHome } from './home.js';
 import { APP_VERSION } from '../version.js';
@@ -24,8 +23,9 @@ const $ = (sel) => document.querySelector(sel);
 // as learnthai's). Each section comes back to the page it was last on, kept in the store's `nav`
 // (this device's own: not backed up). A page's element is #page-<section>-<page>.
 // A section new to its subject opens on Learn the first time; Notes, on Practise. The app opens on
-// Home (2026-12-17, as learnthai's), whose cards go into the sections.
-const LPP = ['learn', 'practise', 'progress'];
+// Home (2026-12-17, as learnthai's), which is all of Progress: the sections' own Progress pages went
+// the same day (the user's call).
+const LPP = ['learn', 'practise'];
 const SECTIONS = {
   home: { pages: ['home'], first: 'home' },
   notes: { pages: LPP, first: 'practise' },
@@ -52,12 +52,8 @@ function showPage(sec, p) {
     else b.removeAttribute('aria-current');
   });
   const s = loadStore();
-  s.nav = { section: sec, pages: { ...(s.nav?.pages || {}), [sec]: p } };
+  s.nav = { ...(s.nav || {}), section: sec, pages: { ...(s.nav?.pages || {}), [sec]: p } };  // homeOpen kept
   saveStore(s);
-  if (p === 'progress') {
-    if (sec === 'read') renderReadProgress($('#page-read-progress .progress'));
-    else renderProgress(DECKS[sec], $(`#page-${sec}-progress .progress`));
-  }
   if (p === 'practise') (sec === 'read' ? readerNow() : practiceFor(sec)).resume();
   if (p === 'settings') renderSettings();
   if (p === 'home') renderHome($('#page-home-home .home'), (k) => practiceFor(k).counts());
@@ -71,10 +67,27 @@ let readChanged = false;
 $('#read-dialog').addEventListener('click', (e) => { if (e.target.closest('.seg button')) readChanged = true; });
 $('#read-dialog').addEventListener('close', () => { if (readChanged) readerNow().fresh(); readChanged = false; });
 
-// Home's buttons: data-go="notes:practise".
+// Home's buttons (data-act): practise:<sec> opens its Practise; only:<sec>:<keys> practises those cards;
+// set:<sec>:<id> chooses that set and starts a round. A card (data-play) is heard.
 $('#page-home-home').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-go]');
-  if (b) { const [sec, page] = b.dataset.go.split(':'); showPage(sec, page); }
+  const b = e.target.closest('[data-act], [data-play]');
+  if (!b) return;
+  if (b.dataset.play) {
+    const [sec, key] = b.dataset.play.split('|');
+    DECKS[sec].play(DECKS[sec].byKey[key]);
+    return;
+  }
+  // Card keys have colons of their own (treble:E4): the rest after the section is one argument.
+  const [act, sec, ...rest] = b.dataset.act.split(':');
+  const arg = rest.join(':');
+  if (act === 'set') {
+    const s = loadStore();
+    if (!s.sets.includes(arg)) s.sets.push(arg);
+    saveStore(s);
+    practiceFor(sec).restart();
+  }
+  showPage(sec, 'practise');
+  if (act === 'only') practiceFor(sec).start({ only: arg.split(',') });
 });
 
 function practiceFor(sec) {

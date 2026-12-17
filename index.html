@@ -28,17 +28,14 @@
     <div class="page-switch" hidden data-section="notes" role="radiogroup" aria-label="Notes page">
       <button type="button" role="radio" data-page="learn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
       <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
-      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
     </div>
     <div class="page-switch" hidden data-section="rhythm" role="radiogroup" aria-label="Rhythm page">
       <button type="button" role="radio" data-page="learn" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
       <button type="button" role="radio" data-page="practise" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
-      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
     </div>
     <div class="page-switch" hidden data-section="read" role="radiogroup" aria-label="Read page">
       <button type="button" role="radio" data-page="learn" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span>Learn</span></button>
       <button type="button" role="radio" data-page="practise" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 10h20M2 14h20M2 18h20"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-20 12 12)" fill="currentColor"/></svg><span>Practise</span></button>
-      <button type="button" role="radio" data-page="progress" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button>
     </div>
     <h1 class="section-title" data-section="home">Read Music</h1>
     <h1 class="section-title" data-section="settings" hidden>Settings</h1>
@@ -50,7 +47,7 @@
     <section id="page-home-home" class="page" aria-label="Home"><div class="home"></div></section>
 
     <!-- Notes (2026-12-17): naming a note on a staff. Practise and Progress are filled by
-         js/practice.js and js/progress.js, the same for every section. -->
+         js/practice.js, the same for every section; its progress is on Home (js/home.js). -->
     <section id="page-notes-practise" class="page" aria-label="Notes: practise" hidden></section>
 
     <!-- Learn: what the staff and clefs mean, then sharps, flats and keys, then intervals (Keys and
@@ -204,7 +201,6 @@
       </details>
     </section>
 
-    <section id="page-notes-progress" class="page" aria-label="Notes: progress" hidden><div class="progress"></div></section>
 
     <!-- Rhythm (2026-12-17, the user's request: "we need to add note length to this somewhere … Also, why
          are some notes joined together - cover that too"). Learn: lengths, rests, dots, beams (why notes
@@ -301,7 +297,6 @@
       </details>
     </section>
     <section id="page-rhythm-practise" class="page" aria-label="Rhythm: practise" hidden></section>
-    <section id="page-rhythm-progress" class="page" aria-label="Rhythm: progress" hidden><div class="progress"></div></section>
 
 
 
@@ -341,7 +336,6 @@
       </details>
     </section>
     <section id="page-read-practise" class="page" aria-label="Read: practise" hidden></section>
-    <section id="page-read-progress" class="page" aria-label="Read: progress" hidden><div class="progress"></div></section>
 
 
 
