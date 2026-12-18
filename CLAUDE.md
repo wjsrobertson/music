@@ -3,7 +3,8 @@
 A personal web app for learning to read music: a note on a staff, named with letters or a piano, with
 spaced repetition. Plain HTML, CSS and JavaScript (ES modules), no build step. Built 2026-12-17 on
 learnthai's patterns (`../learnthai`: its CLAUDE.md, sw.js, hooks, FSRS scheduler, themes and backup
-design), as a much smaller app. Served locally with `python3 -m http.server 8766` (learnthai uses 8765).
+design), as a much smaller app. Served locally with `python3 -m http.server 8766` (learnthai uses 8765); GitHub Pages deploys `master`
+(https://wjsrobertson.github.io/music/), as learnthai's.
 Meant mostly for an iPhone (installed to the home screen, or in Safari) and Firefox on Linux.
 
 ## Read first
@@ -63,7 +64,8 @@ backwards compatible for any changes we make". The design is in `js/backup.js`'s
 ## Checks
 
 - `node tools/check.mjs`: notes, the scheduler and every golden backup file. The pre-commit hook runs it.
-- `python3 -u tools/phone_shots.py ~/snap/chromium/common/readmusic-shots [label] --themes=dark,light`:
+- `python3 -u tools/phone_shots.py ~/snap/chromium/common/readmusic-shots [label] --themes=dark,light`
+  (`--url=` for another address, such as a subfolder or the live site):
   plays a round headless (snap Chromium) at 390×664, 390×844 and desktop, screenshots each page, and
   reports overflow and script errors. Needs the server on 8766. The app exposes its state to it only
   with `?test` in the URL.

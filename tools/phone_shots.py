@@ -3,7 +3,9 @@
 wrong one, then each page, in each theme asked for. Reports anything wider than the screen.
 
     python3 -m http.server 8766 &              # from the repo root
-    python3 -u tools/phone_shots.py <out_dir> [label] [--themes dark,light]
+    python3 -u tools/phone_shots.py <out_dir> [label] [--themes dark,light] [--url=http://host/sub/]
+--url: the app's address (default the local server); a subfolder, as GitHub Pages serves it, checks
+that nothing assumes the site's root. ?test is added.
 <out_dir> must be somewhere snap Chromium can write (under ~/snap/chromium/common, or your home).
 """
 import base64, json, os, shutil, socket, struct, subprocess, sys, time, urllib.request
@@ -128,6 +130,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     out, label = args[0], (args[1] if len(args) > 1 else 'shot')
     themes = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--themes=')), 'dark').split(',')
+    global URL
+    URL = next((a.split('=', 1)[1].split('?')[0] + '?test' for a in sys.argv if a.startswith('--url=')), URL)
     os.makedirs(out, exist_ok=True)
     shutil.rmtree(PROFILE, ignore_errors=True)
     proc = subprocess.Popen(['chromium', '--headless=new', f'--remote-debugging-port={PORT}', f'--user-data-dir={PROFILE}',

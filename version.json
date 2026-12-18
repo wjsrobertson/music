@@ -1,10 +1,10 @@
 {
-  "version": "0.1.7",
-  "date": "2026-12-18T04:37:04Z",
+  "version": "0.1.8",
+  "date": "2026-12-18T04:43:05Z",
   "files": {
     "": "9ed6c3951af30d1d",
     "styles.css": "7197f2561d260fe7",
-    "version.js": "0e88cfde4106c721",
+    "version.js": "f7c379c06a911eb2",
     "js/app.js": "481bf1462252abbf",
     "js/audio.js": "2c730231e9945163",
     "js/backup.js": "fec6bf73564904e0",

@@ -208,3 +208,23 @@ details there (expandable is fine.). Again, please take a look at learnthai for 
   (slipping cards, 8 weeks of days), shoots Home whole with its folds open, taps every Home button and
   checks where it lands (Practise these asks exactly those cards), and checks folds survive a reload;
   three themes, 664, 844 and desktop; no overflow, no script errors.
+
+## 2026-12-18: GitHub Pages
+
+The user: "set it up so that it runs as a github page… look at ../learnthai and use the same
+tech/techniques". learnthai is served by Pages from `master` (root, with `.nojekyll`), and this app
+was built on its template, so nothing in the app had to change:
+
+- **Paths are all relative** (`sw.js` registered as `sw.js`, the worker's files from its own scope,
+  the manifest's `start_url` and `scope` `./`), so the app works under `/music/`, not only at a root.
+- **Updates on Pages' CDN:** the worker fetches `version.json` (each SHELL file's hash, from the commit
+  hook) and stores a new version only once every file matches, so a phone never mixes two versions
+  while the CDN switches over. It checks hashes, not ETags, so learnthai's weak/strong ETag trouble
+  (2026-11-29) can't happen here.
+- **`.nojekyll`** is there, so Pages serves the files as they are.
+- Everything in the repo is served, `docs/` and `tools/` included, as with learnthai.
+- **Checked:** `tools/phone_shots.py` has a `--url=` option. It was run against the app served from a
+  `/music/` folder on a second port (a link to the repo): every round passed at 390×664, 390×844 and
+  desktop with no script errors, every request got a 200, and none went outside `/music/`.
+- **Settings on GitHub** (the user's): Settings → Pages → Source "Deploy from a branch", branch
+  `master`, folder `/ (root)`. The site is https://wjsrobertson.github.io/music/.
