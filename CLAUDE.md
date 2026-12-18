@@ -30,7 +30,7 @@ Meant mostly for an iPhone (installed to the home screen, or in Safari) and Fire
 
 ## Working here
 
-- Not a git remote yet; work on `master`. Commit each finished change as you go (unless told
+- Remote: `origin` (git@github.com:wjsrobertson/music.git, since 2026-12-18); work on `master`. Commit each finished change as you go (unless told
   otherwise at the time); push only when asked.
 - **Check before suggesting:** confirm in the code (and the app, headless) that a feature isn't already
   built and that an issue still happens.
